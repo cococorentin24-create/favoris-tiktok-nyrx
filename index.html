@@ -75,6 +75,17 @@ img{max-width:100%}
 .eyebrow{min-height:30px}
 @media(max-width:480px){.sum{font-size:15px;line-height:1.5;color:#d4d4e2}.card h3{font-size:16px}}
 .tt{margin-top:auto}.card-in details{margin-top:6px}
+
+/* avis Neyrox 2026-12-27 */
+.avis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+.avis button{min-height:44px;border-radius:12px;border:1px solid #33334a;background:#1a1a26;color:#d4d4e2;font-size:13px;font-weight:600;cursor:pointer;padding:6px 2px}
+.avis button.on-aime{background:#14532d;border-color:#4ade80;color:#fff}
+.avis button.on-moyen{background:#713f12;border-color:#fbbf24;color:#fff}
+.avis button.on-supprimer{background:#7f1d1d;border-color:#f87171;color:#fff}
+.sendbox{background:#14141d;border:1px solid #262633;border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.sendbox p{margin:0 0 10px;color:#a1a1b3;font-size:14px;line-height:1.5}
+#sendAvis{width:100%;min-height:52px;border:0;border-radius:14px;background:#f4f4f8;color:#0a0a0f;font-size:16px;font-weight:700;cursor:pointer}
+#avisCount{color:#a1a1b3;font-size:13px;margin-top:8px;text-align:center}
 </style></head><body>
 <header><h1>📌 Favoris TikTok</h1>
 <p class="sub">597 favoris · 595 traités · photo + résumé, le reste en dépliant.</p>
@@ -84,13 +95,14 @@ img{max-width:100%}
 <div class="row"><div class="chips" id="catchips"></div>
 <select id="verdict" aria-label="Verdict"><option value="tout">Verdicts</option><option value="prouvé">✅ Prouvé</option><option value="douteux">⚠️ Douteux</option><option value="faux">❌ Faux</option></select>
 <select id="sort" aria-label="Tri"><option value="score">Pertinence</option><option value="title">Nom</option><option value="cat">Catégorie</option></select></div>
-<span id="count"></span></div></div>
+<span id="count"></span> <button class="chip" id="showHidden" onclick="toggleHidden()"></button></div></div>
 <main>
 <details class="actions"><summary>⚡ Actions prioritaires</summary><ol>
 <li>Tester <strong>Lucent Obsidian</strong> et <strong>Seelen UI</strong> sur le PC, hero Windows Stylé.</li>
 <li>Checklist <strong>GTA 6 chapitre 3</strong>, code garage <strong>92665</strong>, HDR 2000/20/35.</li>
 <li>Sons Musico confirmés : ajouter via source officielle, playlist « muse ».</li>
 <li>Nouveaux favoris : export frais bloqué, session TikTok déconnectée.</li></ol></details>
+<div class="sendbox"><p>Dis ce que tu penses de chaque sélection, puis envoie : ça part tout seul vers Muse, il apprend quoi garder et quoi ne plus recommander.</p><button id="sendAvis" onclick="sendAvis()">📩 Envoyer mes avis à Muse</button><div id="avisCount"></div></div>
 <div class="grid" id="grid"></div>
 <div id="prompts"></div>
 </main>
@@ -104,16 +116,29 @@ function chips(){const all=[['tout','Tout'],...DATA.cats.map(c=>[c.slug,c.emoji+
 $('catchips').innerHTML=all.map(([v,l])=>`<button class="chip ${cat===v?'on':''}" onclick="setCat('${v}')">${esc(l)}</button>`).join('')}
 function setCat(c){cat=c;render()}
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+let showHidden=false;
+const AVIS_KEY='avis-neyrox-v1';
+function loadAvis(){try{return JSON.parse(localStorage.getItem(AVIS_KEY)||'{}')}catch(e){return{}}}
+function saveAvis(a){localStorage.setItem(AVIS_KEY,JSON.stringify(a))}
+function avisOf(i){return loadAvis()[i.title]?.avis||''}
+function setAvis(title,avis){const a=loadAvis();const i=DATA.items.find(x=>x.title===title);if(a[title]?.avis===avis){delete a[title]}else{a[title]={avis,cat:i?i.catName:'',tiktok:i?(i.tiktok||(i.tiktoks&&i.tiktoks[0])||''):'',date:new Date().toISOString()}}saveAvis(a);render()}
+function toggleHidden(){showHidden=!showHidden;render()}
+function avisButtons(i){const cur=avisOf(i);const b=(v,l)=>`<button class="${cur===v?'on-'+v:''}" onclick="setAvis('${i.title.replace(/'/g,"\\'")}', '${v}')">${l}</button>`;return `<div class="avis">${b('aime',"❤️ J'aime")}${b('moyen','😐 Moyen')}${b('supprimer','🗑 Supprimer')}</div>`}
+function avisText(){const a=loadAvis();const e=Object.entries(a);const g=v=>e.filter(([,x])=>x.avis===v);const line=([t,x])=>`- ${t} (${x.cat})${x.tiktok?' '+x.tiktok:''}`;return `Mes avis sur la sélection favoris TikTok (${e.length} avis) :\n❤️ J'aime (${g('aime').length}) :\n${g('aime').map(line).join('\n')||'- rien'}\n😐 Moyen (${g('moyen').length}) :\n${g('moyen').map(line).join('\n')||'- rien'}\n🗑 À supprimer, ne plus recommander (${g('supprimer').length}) :\n${g('supprimer').map(line).join('\n')||'- rien'}\nApprends de ces avis : garde ce que j'aime, évite le moyen, ne recommande plus ce que j'ai supprimé.`}
+function sendAvis(){const t=avisText();const n=Object.keys(loadAvis()).length;if(!n){alert("Donne d'abord un avis sur une carte.");return}const title='Avis Neyrox — '+new Date().toLocaleDateString('fr-FR');const url='https://github.com/cococorentin24-create/favoris-tiktok-nyrx/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(t);window.open(url,'_blank')}
+function updateAvisUI(){const a=loadAvis();const e=Object.values(a);const c=v=>e.filter(x=>x.avis===v).length;const hid=c('supprimer');$('showHidden').textContent=showHidden?`Masquer les supprimés (${hid})`:`Voir les supprimés (${hid})`;$('avisCount').textContent=e.length?`${e.length} avis : ❤️ ${c('aime')} · 😐 ${c('moyen')} · 🗑 ${hid}`:'Aucun avis pour le moment.'}
+
 function render(){chips();const q=norm($('q').value.trim()),v=$('verdict').value;
-let list=DATA.items.filter(i=>(cat==='tout'||i.cat===cat)&&(v==='tout'||i.verdict===v)&&(!q||q.split(/\s+/).every(w=>norm(i.title+' '+i.fullTitle+' '+i.summary+' '+i.body+' '+i.catName+' '+i.verdict).includes(w))));
+let list=DATA.items.filter(i=>(showHidden||avisOf(i)!=='supprimer')&&(cat==='tout'||i.cat===cat)&&(v==='tout'||i.verdict===v)&&(!q||q.split(/\s+/).every(w=>norm(i.title+' '+i.fullTitle+' '+i.summary+' '+i.body+' '+i.catName+' '+i.verdict).includes(w))));
 const s=$('sort').value;list.sort((a,b)=>s==='score'?b.score-a.score:s==='title'?a.title.localeCompare(b.title):a.catName.localeCompare(b.catName));
-$('count').textContent=list.length+' trucs importants';
+updateAvisUI();$('count').textContent=list.length+' trucs importants';
 $('grid').innerHTML=list.length?list.map(i=>`<article class="card">
 <div class="ph">${i.img?`${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener">`:''}<img loading="lazy" src="${esc(i.img)}" alt="${esc(i.title)}" onerror="this.outerHTML='<div class=noimg style=background:linear-gradient(135deg,${i.color}33,#14141d)>${i.initials}<small>photo indisponible</small></div>'">${i.link?'</a>':''}`:`<div class="noimg" style="background:linear-gradient(135deg,${i.color}33,#14141d)">${i.initials}<small>pas de photo récupérable</small></div>`}
 <span class="vbadge v-${i.verdict}">${i.verdict==='prouvé'?'✅ prouvé':i.verdict==='douteux'?'⚠️ douteux':'❌ faux'}</span></div>
 <div class="card-in"><div class="eyebrow" style="color:${i.color}">${i.emoji} ${esc(i.catName)}${i.score>50?' · ⭐ '+i.score:''}</div>
 <h3>${esc(i.title)}</h3><p class="sum" title="${esc(i.summary)}">${esc(i.summary)}</p>${(i.tiktoks&&i.tiktoks.length?i.tiktoks:(i.tiktok?[i.tiktok]:[])).map((u,n,a)=>`<a class="tt" href="${esc(u)}" target="_blank" rel="noopener">▶ Voir le TikTok${a.length>1?' '+(n+1):''}</a>`).join('')||'<p class="src">Lien TikTok non retrouvé (carte de synthèse).</p>'}
-<details><summary>Plus d'info</summary><div class="body"><p><strong>${esc(i.fullTitle)}</strong><br>${esc(i.summary)}</p>${i.body}<p class="src">Photo : ${esc(i.imgSrc||'visuel officiel')}</p></div></details>
+${avisButtons(i)}<details><summary>Plus d'info</summary><div class="body"><p><strong>${esc(i.fullTitle)}</strong><br>${esc(i.summary)}</p>${i.body}<p class="src">Photo : ${esc(i.imgSrc||'visuel officiel')}</p></div></details>
 </div></article>`).join(''):'<div class="empty">Rien trouvé. Enlève un filtre.</div>';
 $('prompts').innerHTML=DATA.cats.filter(c=>c.prompt&&(cat==='tout'||cat===c.slug)).map(c=>`<details class="prompt"><summary>${c.emoji} Prompt — ${esc(c.name)}</summary><pre id="p-${c.slug}">${esc(c.prompt)}</pre><button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('p-${c.slug}').textContent);this.textContent='Copié ✅'">Copier le prompt</button></details>`).join('')}
 $('q').addEventListener('input',render);$('sort').addEventListener('change',render);$('verdict').addEventListener('change',render);render();
