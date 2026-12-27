@@ -102,7 +102,7 @@ img{max-width:100%}
 <li>Checklist <strong>GTA 6 chapitre 3</strong>, code garage <strong>92665</strong>, HDR 2000/20/35.</li>
 <li>Sons Musico confirmés : ajouter via source officielle, playlist « muse ».</li>
 <li>Nouveaux favoris : export frais bloqué, session TikTok déconnectée.</li></ol></details>
-<div class="sendbox"><p>Dis ce que tu penses de chaque sélection, puis envoie : ça part tout seul vers Muse, il apprend quoi garder et quoi ne plus recommander.</p><button id="sendAvis" onclick="sendAvis()">📩 Envoyer mes avis à Muse</button><div id="avisCount"></div></div>
+<div class="sendbox"><p>Vote sur chaque sélection : ça part tout seul vers Muse, sans rien d'autre à faire. Il apprend quoi garder et quoi ne plus recommander.</p><div id="avisCount"></div><div id="avisStatus"></div></div>
 <div class="grid" id="grid"></div>
 <div id="prompts"></div>
 </main>
@@ -122,11 +122,16 @@ const AVIS_KEY='avis-neyrox-v1';
 function loadAvis(){try{return JSON.parse(localStorage.getItem(AVIS_KEY)||'{}')}catch(e){return{}}}
 function saveAvis(a){localStorage.setItem(AVIS_KEY,JSON.stringify(a))}
 function avisOf(i){return loadAvis()[i.title]?.avis||''}
-function setAvis(title,avis){const a=loadAvis();const i=DATA.items.find(x=>x.title===title);if(a[title]?.avis===avis){delete a[title]}else{a[title]={avis,cat:i?i.catName:'',tiktok:i?(i.tiktok||(i.tiktoks&&i.tiktoks[0])||''):'',date:new Date().toISOString()}}saveAvis(a);render()}
+const AVIS_URL='https://webhook.site/f5197dfc-e4ef-41da-8749-0888601ddf63';
+const QUEUE_KEY='avis-queue-v1';
+function loadQueue(){try{return JSON.parse(localStorage.getItem(QUEUE_KEY)||'[]')}catch(e){return[]}}
+function saveQueue(q){localStorage.setItem(QUEUE_KEY,JSON.stringify(q))}
+let sending=false;
+async function flushQueue(){if(sending)return;let q=loadQueue();if(!q.length){updateAvisStatus();return}sending=true;while(q.length){try{const r=await fetch(AVIS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(q[0])});if(!r.ok)throw 0;q.shift();saveQueue(q)}catch(e){break}}sending=false;updateAvisStatus()}
+function updateAvisStatus(){const el=document.getElementById('avisStatus');if(!el)return;const n=loadQueue().length;el.textContent=n?('⏳ '+n+' avis en attente, ça repart tout seul.'):'✅ Avis envoyés à Muse automatiquement.';el.style.cssText='color:#a1a1b3;font-size:13px;margin-top:4px;text-align:center'}
+function setAvis(title,avis){const a=loadAvis();const i=DATA.items.find(x=>x.title===title);let val=avis;if(a[title]?.avis===avis){delete a[title];val='retire'}else{a[title]={avis,cat:i?i.catName:'',tiktok:i?(i.tiktok||(i.tiktoks&&i.tiktoks[0])||''):'',date:new Date().toISOString()}}saveAvis(a);const q=loadQueue();q.push({type:'avis-neyrox',titre:title,avis:val,cat:i?i.catName:'',tiktok:i?(i.tiktok||(i.tiktoks&&i.tiktoks[0])||''):'',date:new Date().toISOString()});saveQueue(q);render();flushQueue()}
 function toggleHidden(){showHidden=!showHidden;render()}
 function avisButtons(i){const cur=avisOf(i);const b=(v,l)=>`<button class="${cur===v?'on-'+v:''}" onclick="setAvis('${i.title.replace(/'/g,"\\'")}', '${v}')">${l}</button>`;return `<div class="avis">${b('aime',"❤️ J'aime")}${b('moyen','😐 Moyen')}${b('supprimer','🗑 Supprimer')}</div>`}
-function avisText(){const a=loadAvis();const e=Object.entries(a);const g=v=>e.filter(([,x])=>x.avis===v);const line=([t,x])=>`- ${t} (${x.cat})${x.tiktok?' '+x.tiktok:''}`;return `Mes avis sur la sélection favoris TikTok (${e.length} avis) :\n❤️ J'aime (${g('aime').length}) :\n${g('aime').map(line).join('\n')||'- rien'}\n😐 Moyen (${g('moyen').length}) :\n${g('moyen').map(line).join('\n')||'- rien'}\n🗑 À supprimer, ne plus recommander (${g('supprimer').length}) :\n${g('supprimer').map(line).join('\n')||'- rien'}\nApprends de ces avis : garde ce que j'aime, évite le moyen, ne recommande plus ce que j'ai supprimé.`}
-function sendAvis(){const t=avisText();const n=Object.keys(loadAvis()).length;if(!n){alert("Donne d'abord un avis sur une carte.");return}const title='Avis Neyrox — '+new Date().toLocaleDateString('fr-FR');const url='https://github.com/cococorentin24-create/favoris-tiktok-nyrx/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(t);window.open(url,'_blank')}
 function updateAvisUI(){const a=loadAvis();const e=Object.values(a);const c=v=>e.filter(x=>x.avis===v).length;const hid=c('supprimer');$('showHidden').textContent=showHidden?`Masquer les supprimés (${hid})`:`Voir les supprimés (${hid})`;$('avisCount').textContent=e.length?`${e.length} avis : ❤️ ${c('aime')} · 😐 ${c('moyen')} · 🗑 ${hid}`:'Aucun avis pour le moment.'}
 
 function render(){chips();const q=norm($('q').value.trim()),v=$('verdict').value;
@@ -141,5 +146,5 @@ $('grid').innerHTML=list.length?list.map(i=>`<article class="card">
 ${avisButtons(i)}<details><summary>Plus d'info</summary><div class="body"><p><strong>${esc(i.fullTitle)}</strong><br>${esc(i.summary)}</p>${i.body}<p class="src">Photo : ${esc(i.imgSrc||'visuel officiel')}</p></div></details>
 </div></article>`).join(''):'<div class="empty">Rien trouvé. Enlève un filtre.</div>';
 $('prompts').innerHTML=DATA.cats.filter(c=>c.prompt&&(cat==='tout'||cat===c.slug)).map(c=>`<details class="prompt"><summary>${c.emoji} Prompt — ${esc(c.name)}</summary><pre id="p-${c.slug}">${esc(c.prompt)}</pre><button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('p-${c.slug}').textContent);this.textContent='Copié ✅'">Copier le prompt</button></details>`).join('')}
-$('q').addEventListener('input',render);$('sort').addEventListener('change',render);$('verdict').addEventListener('change',render);render();
+$('q').addEventListener('input',render);$('sort').addEventListener('change',render);$('verdict').addEventListener('change',render);render();flushQueue();window.addEventListener('online',flushQueue);
 </script></body></html>
