@@ -243,22 +243,338 @@ header{padding:12px 14px 8px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(prefers-contrast:more){.tabbar,#mini{background:#101018;backdrop-filter:none;-webkit-backdrop-filter:none}}
 
+/* ===== TOUR 4 D : système typo/couleur/matière ===== */
+:root{
+  color-scheme:dark;
+  /* typo — une famille, saut franc, rien entre section et display */
+  --font:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,monospace;
+  --t-display:clamp(3.5rem,2.2rem + 5.4vw,6rem);      /* 56→96, sections d'ouverture/fin seulement */
+  --t-section:clamp(1.5rem,1.32rem + .75vw,2rem);     /* 24→32 */
+  --t-synth:clamp(2.125rem,1.9rem + 1.2vw,2.75rem);   /* 34→44, le ×N est le titre */
+  --t-hero-title:clamp(1.4375rem,1.3rem + .7vw,1.75rem); /* 23→28, carte héros/pile */
+  --t-card-title:clamp(1rem,.97rem + .15vw,1.0625rem);   /* 16→17 grille 2 col */
+  --t-body:clamp(.9375rem,.92rem + .08vw,1rem);          /* 15→16 */
+  --t-card-sum:.875rem;                                  /* 14 plancher carte */
+  --t-meta:.8125rem;                                     /* 13 télémétrie */
+  --t-eyebrow:.6875rem;                                  /* 11, jamais fonctionnel seul */
+  /* couleur — chrome neutre constant, AA sur fond carte #15151f */
+  --bg:#0a0a0f; --surface:#15151f; --surface-2:#1b1b28; --line:#282836; --line-2:#34344a;
+  --ink:#f4f4f8;        /* ~15:1 */
+  --ink-2:#c9c9d8;      /* résumé ~10:1 */
+  --muted:#a9a9bc;      /* meta ~7.5:1 */
+  --faint:#9292a8;      /* src ~5.8:1, jamais plus bas */
+  --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --info:#38bdf8;
+  --ok-bg:#123524; --warn-bg:#4a3208; --bad-bg:#4d1616; --info-bg:#12334d;
+  /* teinte photo : H libre, L verrouillée par rôle (AA invariant) */
+  --photo-hue:330;
+  --accent:oklch(74% .13 var(--photo-hue));        /* fond accent, encre foncée dessus */
+  --accent-ink:#160a12;
+  --accent-text:oklch(82% .11 var(--photo-hue));   /* texte accent sur surface sombre */
+  --halo:oklch(52% .12 var(--photo-hue) / .38);    /* lumière derrière, jamais sous texte */
+  --shadow-tint:oklch(30% .08 var(--photo-hue) / .45);
+  /* matière */
+  --r-card:20px; --r-ctl:14px; --r-pill:999px;
+  --glass:rgba(16,16,24,.82); --glass-line:rgba(255,255,255,.14);
+  --veil:rgba(6,6,10,.68);   /* badge photo : blanc dessus ≥7:1 même sur photo blanche */
+  --veil-line:rgba(255,255,255,.22);
+  --card-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 28px -18px rgba(0,0,0,.8);
+}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-optical-sizing:auto}
+button,input,select{font-family:inherit}
+#count,.tab-n,.rep,.ptime,.sw-prog-t,#progressTxt,.stat b{font-variant-numeric:tabular-nums}
+
+/* en-tête = télémétrie 1 ligne, jamais repousser la pile */
+header{padding:14px 14px 8px}
+.head-row h1{font-size:var(--t-section);font-weight:750;line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+.sub,#progress{font-size:var(--t-meta);color:var(--muted);font-weight:500}
+.sub b,#progressTxt{color:var(--ink);font-weight:700}
+#progressBar{background:var(--line)} #progressBar i{background:var(--accent)}
+#ctaSession{background:var(--accent);color:var(--accent-ink);border-radius:var(--r-ctl);min-height:48px}
+
+/* sections : eyebrow mono + titre 24, compteur télémétrie ; display 56 réservé ouverture/fin */
+.sec{grid-column:1/-1;margin:30px 2px 4px}
+.sec:first-child{margin-top:8px}
+.sec h2{font-size:var(--t-section);font-weight:750;line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+.sec p{font-size:var(--t-meta);color:var(--muted);line-height:1.45;margin-top:5px}
+.sec--display h2{font-size:var(--t-display);font-weight:800;line-height:.92;letter-spacing:-.035em}
+.sec--display h2 .l2{font-weight:300} /* léger énorme OU contour, jamais les deux */
+
+/* grille + cartes opaques lisibles */
+main{padding:14px}
+.grid{gap:12px}
+@media(min-width:700px){.grid{gap:16px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);
+  box-shadow:var(--card-shadow);min-width:0}
+.card.now-playing,.tcard.now-playing{border-color:var(--accent)!important;
+  box-shadow:0 0 0 1px var(--accent),0 18px 44px -22px var(--shadow-tint)}
+.ph{background:var(--surface-2)} /* aspect-ratio par onglet inchangé (tour 3) */
+.card-in{padding:12px;gap:0;min-width:0}
+.eyebrow{font:650 var(--t-eyebrow)/1.35 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  min-height:0;margin-bottom:5px;overflow-wrap:anywhere;
+  color:color-mix(in oklch,var(--cat,var(--muted)) 72%,white)} /* relève la teinte catégorie en AA */
+.card h3{font-size:var(--t-card-title);font-weight:650;line-height:1.18;letter-spacing:-.011em;
+  text-wrap:balance;overflow-wrap:anywhere}
+body[data-tab="trier"] .card h3,#triage h3{font-size:var(--t-hero-title);font-weight:700}
+.sum{font-size:var(--t-card-sum);font-weight:400;line-height:1.45;color:var(--ink-2);
+  text-wrap:pretty;margin-top:6px;overflow-wrap:anywhere} /* jamais clampé/tronqué */
+#triage .sum{font-size:var(--t-body);line-height:1.5}
+.sw-in h3{font-size:var(--t-hero-title);font-weight:700;line-height:1.15;letter-spacing:-.015em;text-wrap:balance}
+.sw-sum{font-size:var(--t-body);line-height:1.5;color:var(--ink-2);text-wrap:pretty;
+  display:block;-webkit-line-clamp:none;overflow:visible} /* retire la troncature 4 lignes actuelle */
+.body,.sw-details{font-size:var(--t-body);line-height:1.55;color:var(--ink-2);max-width:65ch}
+.src{font-size:12px;color:var(--faint)}
+summary{font-size:var(--t-meta);font-weight:650;color:var(--accent-text);min-height:44px}
+.musico-box{background:#1d1622;border:1px solid #45304a;border-radius:12px;color:#f3d9e8;
+  font-size:var(--t-meta);line-height:1.5;padding:9px 10px;margin-top:9px;overflow-wrap:anywhere}
+
+/* badges sur photo : voile sombre plein + liseré, texte gras lumineux, zéro blur en grille */
+.vbadge,.rep,.ptime,.favstar{background:var(--veil);border:1px solid var(--veil-line);
+  color:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
+.vbadge,.rep{top:8px;padding:4px 9px;border-radius:var(--r-pill);
+  font-size:var(--t-eyebrow);font-weight:700;line-height:1.3;letter-spacing:.01em}
+.vbadge{left:8px}.rep{right:60px} /* favstar 44px à droite, inchangé */
+.v-prouvé{color:#7bf0a4}.v-douteux{color:#ffd166}.v-faux{color:#ffa3a3} /* relevées pour voile+photo claire */
+.favstar{border-radius:50%;color:#ffd166}
+.favstar.on{background:#713f12;color:#fff}
+.ptime{font-size:var(--t-eyebrow);font-weight:700;border-radius:var(--r-pill);padding:3px 8px}
+.playbtn{background:#fff;color:#0a0a0f;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.playbtn.playing{background:var(--accent);color:var(--accent-ink)}
+.pbar i{background:var(--accent)}
+
+/* votes = aplats sémantiques stables, jamais verre teinté */
+.avis button,.sw-actions button{min-height:52px;border-radius:var(--r-ctl);border:1px solid var(--line-2);
+  background:var(--surface-2);color:var(--ink);font-size:13px;font-weight:700}
+.avis button.on-aime,.sw-actions .keep{background:var(--ok-bg);border-color:var(--ok);color:#fff}
+.avis button.on-moyen,.sw-actions .mid{background:var(--warn-bg);border-color:var(--warn);color:#fff}
+.avis button.on-supprimer,.sw-actions .drop{background:var(--bad-bg);border-color:var(--bad);color:#fff}
+.avis button.on-fait,.sw-actions .done{background:var(--info-bg);border-color:var(--info);color:#fff}
+.tt{min-height:48px;border-radius:var(--r-pill);background:var(--ink);color:var(--bg);
+  font-size:13px;font-weight:750}
+.chip{min-height:44px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);
+  font-size:var(--t-meta);font-weight:600;border-radius:var(--r-pill)}
+.chip.on{background:var(--ink);color:var(--bg);font-weight:700}
+input[type=search]{min-height:48px;font-size:16px;background:var(--surface);
+  border:1px solid var(--line-2);border-radius:var(--r-ctl);color:var(--ink)}
+.bar{background:var(--bg);border-bottom:1px solid var(--line)} /* barre recherche pleine, pas verre */
+
+/* verre = 2 surfaces de contrôle seulement */
+.tabbar,#mini{background:var(--glass);border:1px solid var(--glass-line);
+  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 18px 44px -20px rgba(0,0,0,.85)}
+.tab{color:var(--muted);border-radius:16px}
+.tab-lb{font-size:var(--t-eyebrow);font-weight:650}
+.tab.on{background:var(--ink);color:var(--bg)}
+.tab-n{background:var(--surface-2);color:var(--ink)}
+.tab.on .tab-n{background:var(--accent);color:var(--accent-ink)}
+#mini .mt{font-size:15px;font-weight:700} #mini .mp{font-size:12px;color:var(--muted)}
+#mini .mbar i{background:var(--accent)}
+#snack{background:var(--surface-2);border:1px solid var(--ok);border-radius:var(--r-ctl)}
+:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+
+/* paliers pleins obligatoires */
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .tabbar,#mini{background:#101018;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .vbadge,.rep,.ptime,.favstar{background:rgba(0,0,0,.88)}
+  .sum,.body{color:var(--ink)} .eyebrow{color:var(--ink)}
+}
+@media(forced-colors:active){
+  .card,.tabbar,#mini,.vbadge,.rep,.chip,.avis button{border:1px solid CanvasText;box-shadow:none}
+  .ph::after,.sw-ph::after{display:none}
+}
+@media(max-width:420px){main{padding:10px}.grid{gap:9px}.card-in{padding:10px}}
+
+/* ===== TOUR 4 A : pile héros, en-tête 1 ligne, tabbar verre flottante ===== */
+:root{--tabbar-h:82px}
+header{padding:calc(8px + env(safe-area-inset-top)) 14px 0}
+.head-row{flex-wrap:nowrap;gap:10px}
+.head-row h1{font-size:17px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+#progress{flex:1;min-width:0;margin:0;text-align:right;font:600 12px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#a1a1b3;white-space:nowrap;overflow:hidden}
+#progressBar{height:3px;margin-top:7px}
+#ctaSession{flex:0 0 auto;min-height:48px;min-width:48px;padding:8px 14px;border-radius:999px;font-size:15px}
+#stats{display:none}
+.bar{margin:16px -14px 0;border-bottom:1px solid #262633}
+@media(max-width:420px){.bar{margin-inline:-10px}}
+#hero{display:none;position:relative;max-width:560px;margin:6px auto 0;padding:14px 10px 0}
+#hero.on{display:block}
+.hero-halo{position:absolute;inset:0 0 40px;background:radial-gradient(70% 60% at 50% 38%,var(--halo,#f472b6) 0%,transparent 70%);opacity:.34;filter:blur(28px);pointer-events:none}
+.hero-stack{position:relative}
+.hero-fan{position:absolute;inset:6px 4px auto;height:calc(100% - 70px);border-radius:24px;overflow:hidden;background:#1a1a26;border:1px solid #262633}
+.hero-fan img{width:100%;height:100%;object-fit:cover;display:block;opacity:.5}
+.hero-fan.f1{transform:rotate(-2.6deg) scale(.965) translateY(8px)}
+.hero-fan.f2{transform:rotate(2.4deg) scale(.94) translateY(16px)}
+.hero-card{position:relative;border-radius:24px;overflow:hidden;background:#14141d;border:1px solid #33334a;box-shadow:0 18px 44px rgba(0,0,0,.55);animation:heroIn .34s cubic-bezier(.2,.9,.25,1)}
+@keyframes heroIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.hero-ph{position:relative;height:min(52dvh,452px);aspect-ratio:4/5;max-height:52dvh;width:100%;background:#1e1e2b;cursor:pointer}
+.hero-ph>img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.hero-ph>img.fit-contain{object-fit:contain;padding:22px}
+.hero-shade{position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(transparent,rgba(5,5,10,.88) 78%);pointer-events:none}
+.hero-badge{position:absolute;top:10px;left:10px;z-index:3;padding:5px 10px;border-radius:999px;background:rgba(8,8,14,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:700 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;text-transform:uppercase}
+.hero-tt{position:absolute;top:10px;right:10px;z-index:3;min-height:48px;display:flex;align-items:center;padding:6px 14px;border-radius:999px;background:rgba(8,8,14,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:13px;font-weight:800;text-decoration:none}
+.hero-txt{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;pointer-events:none}
+.hero-txt h2{margin:0;font-size:clamp(22px,6vw,28px);line-height:1.12;letter-spacing:-.02em;overflow-wrap:anywhere}
+.hero-txt p{margin:6px 0 0;font-size:14px;line-height:1.4;color:#e6e6f0;overflow-wrap:anywhere}
+.hero-ph .playbtn{bottom:14px;right:14px;z-index:4}
+.hero-ph .ptime{bottom:18px;left:16px;z-index:4}
+.hero-votes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.hero-votes button{min-height:56px;border-radius:16px;border:1px solid #33334a;background:#1a1a26;color:#f4f4f8;font-size:12.5px;font-weight:800;cursor:pointer;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.hero-votes button span{font-size:17px;line-height:1}
+.hero-votes .v-aime{background:#14532d;border-color:#4ade80}
+.hero-votes .v-moyen{background:#713f12;border-color:#fbbf24}
+.hero-votes .v-supprimer{background:#7f1d1d;border-color:#f87171}
+.hero-votes .v-fait{background:#1e3a5f;border-color:#38bdf8}
+.hero-votes button:active{transform:scale(.96)}
+.hero-done{position:relative;text-align:center;padding:44px 20px;border-radius:24px;background:#14141d;border:1px solid #33334a}
+.hero-done h2{margin:0 0 8px;font-size:26px}.hero-done p{margin:0;color:#a1a1b3;line-height:1.5}
+.tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:6px;background:rgba(16,16,24,.72);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.tab{min-height:52px;border-radius:20px}
+@media(min-width:700px){.tabbar{left:50%;right:auto;bottom:16px}}
+@media(prefers-reduced-motion:reduce){.hero-card{animation:none}.hero-fan{transform:none}}
+@media(prefers-contrast:more){.tabbar,.hero-badge,.hero-tt{background:#101018;backdrop-filter:none;-webkit-backdrop-filter:none}.hero-halo{display:none}}
+
+/* ===== TOUR4 B : geste physique ===== */
+.sw-card{touch-action:pan-y}
+.sw-ph{touch-action:none}
+.sw-in{touch-action:pan-y}
+.sw-next{transform:scale(.94) translateY(14px);opacity:.65;transform-origin:50% 100%}
+.sw-next2{position:absolute;inset:20px 16px auto 16px;height:calc(100% - 20px);border-radius:24px;background:#1a1a26;border:1px solid #262633;transform:scale(.90);opacity:.45;overflow:hidden}
+.sw-next2 img{width:100%;height:55%;object-fit:cover;display:block;opacity:.4}
+[data-geste-card]{touch-action:pan-y;will-change:transform;user-select:none;-webkit-user-select:none}
+[data-geste-photo]{touch-action:none}
+.geste-glow{position:absolute;inset:0;border-radius:24px;pointer-events:none;opacity:0;z-index:6;box-shadow:inset 0 0 0 3px var(--geste-glow,#fff),inset 0 0 42px var(--geste-glow,#fff)}
+.geste-ghost{pointer-events:none!important;z-index:9}
+[data-geste-card].geste-ghost{position:absolute;inset:0}
+.geste-grab{filter:brightness(1.04)}
+.geste-lite .geste-glow{display:none}
+.sw-label{will-change:opacity,transform}
+.sw-actions button,.sw-sub button,[data-geste-vote],.avis button,.tbig button,.tsmall button{transition:transform .18s cubic-bezier(.2,1.4,.4,1)}
+.geste-press{transform:scale(.955)!important;transition:transform .09s ease-out!important}
+@media(prefers-reduced-motion:reduce){.geste-glow{display:none}.geste-press{transform:none!important}}
+
+/* ===== TOUR 4 C : transitions rationnées ===== */
+.ph-open{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
+.ph-open img{width:100%;height:100%;object-fit:cover;display:block}
+#detail{position:fixed;inset:0;z-index:70;overflow-y:auto;background:rgba(5,5,8,.92);--halo:#f472b6}
+#detail[hidden]{display:none}
+#detail::before{content:'';position:fixed;left:-10%;right:-10%;top:-10%;height:62dvh;background:radial-gradient(closest-side,var(--halo),transparent 70%);opacity:0;filter:blur(30px);pointer-events:none;transition:opacity 700ms ease-out}
+#detail.on::before{opacity:.5}
+.detail-sheet{position:relative;max-width:560px;margin:calc(12px + env(safe-area-inset-top)) auto calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom));background:#14141d;border:1px solid #33334a;border-radius:24px;overflow:hidden}
+.detail-x{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border:0;border-radius:999px;background:rgba(10,10,15,.72);color:#fff;font-size:18px;cursor:pointer}
+.detail-ph{position:relative;aspect-ratio:4/5;max-height:54dvh;background:#1e1e2b}
+.detail-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.detail-ph img.fit-contain{object-fit:contain;padding:20px;box-sizing:border-box}
+.detail-ph .noimg{position:absolute;inset:0}
+.detail-in{padding:16px}
+.detail-in h2{margin:4px 0 8px;font-size:24px;line-height:1.2;overflow-wrap:anywhere}
+.detail-votes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.detail-votes button{min-height:52px;border-radius:14px;border:1px solid #33334a;background:#1e1e2b;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.detail-votes .dropbtn{grid-column:1/-1}
+#snack{z-index:80} /* undo visible même détail ouvert (L233 : 55 < détail 70) */
+.tab-ghost{position:fixed;z-index:40;overflow:hidden;pointer-events:none;background:#0a0a0f}
+::view-transition-group(hero-photo){animation-duration:380ms;animation-timing-function:cubic-bezier(.2,0,0,1);border-radius:20px;overflow:clip}
+::view-transition-old(hero-photo),::view-transition-new(hero-photo){width:100%;height:100%;object-fit:cover;overflow:clip}
+html.vt-detail::view-transition-old(root){animation:t4-out 120ms cubic-bezier(.3,0,1,1) both}
+html.vt-detail::view-transition-new(root){animation:t4-in 210ms cubic-bezier(0,0,0,1) 40ms both}
+@keyframes t4-out{to{opacity:0}}
+@keyframes t4-in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* ===== TOUR4 E : dock + scene lecteur pochette, verre = controle flottant ===== */
+#mini{display:none!important}
+#sonLevelBtn{min-height:44px;border-radius:999px;border:1px solid #33334a;background:#14141d;color:#d4d4e2;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+#sonDock{position:fixed;left:8px;right:8px;bottom:calc(var(--tabbar-h) + 14px + env(safe-area-inset-bottom));z-index:49;display:none;grid-template-columns:44px minmax(0,1fr) auto 48px auto auto;gap:4px 8px;align-items:center;background:rgba(28,20,32,.88);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border:1px solid rgba(244,114,182,.55);border-radius:18px;padding:8px 10px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#sonDock.show{display:grid}
+@media(min-width:700px){#sonDock{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 32px));bottom:96px}}
+@media(max-width:520px){#sonDock .son-expand-btn{display:none}}
+body.son-dock-on #snack{bottom:calc(var(--tabbar-h) + 176px + env(safe-area-inset-bottom))}
+.son-cover{width:44px;height:44px;border:0;border-radius:10px;padding:0;overflow:hidden;background:#1e1e2b;cursor:pointer}
+.son-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.son-dock-main{min-width:0}
+#sonDockTitle{font-weight:700;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#sonDockSub{color:#f4d7e6;font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.son-seekrow{display:flex;align-items:center;gap:6px}
+.son-seekrow span{font-size:11px;font-weight:700;color:#f4d7e6;font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
+.son-seekwrap{position:relative;flex:1;min-width:0}
+.son-mark{position:absolute;top:50%;width:2px;height:12px;margin-top:-6px;background:#fff;border-radius:2px;pointer-events:none}
+input.son-seek{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer;display:block}
+input.son-seek::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:transparent}
+input.son-seek::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#f4f4f8;border:0;margin-top:-7px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+input.son-seek::-moz-range-track{height:4px;border-radius:999px;background:rgba(255,255,255,.3)}
+input.son-seek::-moz-range-progress{height:4px;border-radius:999px;background:#f472b6}
+input.son-seek::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#f4f4f8;border:0}
+input.son-seek:disabled{opacity:.4;cursor:default}
+.son-play{width:48px;height:48px;border:0;border-radius:50%;background:#f472b6;color:#14060f;font-size:19px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.son-play:active{transform:scale(.94)}
+.son-play.loading{font-size:0}
+.son-play.loading::after{content:'';width:20px;height:20px;border-radius:50%;border:3px solid rgba(20,6,15,.25);border-top-color:#14060f;animation:pspin .7s linear infinite}
+.son-ic{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#f4f4f8;font-size:16px;cursor:pointer;font-family:inherit}
+#sonDockRow{grid-column:1/-1;display:none;gap:6px;flex-wrap:wrap}
+#sonDockRow.show{display:flex}
+#sonDockRow button,.son-votes button{min-height:48px;border-radius:12px;border:1px solid #4a2b3d;background:#2a1a26;color:#fff;font-size:14px;font-weight:700;cursor:pointer;padding:6px 10px;flex:1;font-family:inherit}
+#sonDockRow button.keep,.son-votes button.keep{background:#14532d;border-color:#4ade80}
+#sonDockRow button.drop,.son-votes button.drop{background:#7f1d1d;border-color:#f87171}
+#sonDockRow button.mid,.son-votes button.mid{background:#713f12;border-color:#fbbf24}
+#sonDockRow button.done,.son-votes button.done{background:#1e3a5f;border-color:#38bdf8}
+#sonScene{position:fixed;inset:0;z-index:80;display:none;overflow-y:auto;background:#0a0a0f;padding:calc(12px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+#sonScene.show{display:block}
+#sonSceneBg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(60px) saturate(1.4);transform:scale(1.25);opacity:.45;pointer-events:none}
+.son-scene-veil{position:fixed;inset:0;background:linear-gradient(rgba(10,10,15,.45),rgba(10,10,15,.88));pointer-events:none}
+.son-scene-in{position:relative;z-index:1;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.son-scene-top{display:flex;align-items:center;gap:10px}
+.son-scene-eyebrow{flex:1;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f4d7e6}
+#sonSceneCover{width:min(76vw,38dvh);aspect-ratio:1;margin:6px auto 2px;border-radius:24px;object-fit:cover;display:block;box-shadow:0 18px 50px rgba(0,0,0,.65);background:#1e1e2b}
+#sonSceneTitle{font-size:24px;line-height:1.2;margin:4px 0 0;overflow-wrap:anywhere;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#sonSceneSub{color:#f4d7e6;font-size:15px;margin:0;overflow-wrap:anywhere}
+.son-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:2px}
+.son-controls .son-ic{width:52px;height:52px;font-size:20px;background:rgba(255,255,255,.12)}
+#sonScenePlay{width:72px;height:72px;font-size:28px;box-shadow:0 10px 30px rgba(244,114,182,.4)}
+.son-votes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.son-votes.chain{grid-template-columns:repeat(3,minmax(0,1fr))}
+.son-votes button{min-height:56px;font-size:13px}
+.son-state{display:flex;align-items:center;gap:10px;background:rgba(20,20,29,.92);border:1px solid #33334a;border-radius:14px;padding:10px 12px;font-size:15px;font-weight:700;margin-top:6px}
+.son-state span{flex:1}
+.son-state button{min-height:44px;border:0;border-radius:10px;background:#f4f4f8;color:#0a0a0f;font-weight:800;cursor:pointer;padding:8px 14px;font-family:inherit}
+.son-scene-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.son-scene-links a{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid #4a2b3d;background:rgba(42,26,38,.92);color:#fff;font-weight:700;text-decoration:none;padding:6px 10px;text-align:center}
+.son-attrib{color:#c9c9d6;font-size:12px;text-align:center;margin:2px 0 0}
+@media(prefers-contrast:more){#sonDock{background:#1c1420;backdrop-filter:none;-webkit-backdrop-filter:none}#sonSceneBg{display:none}}
+
+
+/* ===== TOUR 4 INTEGRATION : arbitrages ===== */
+/* Verre = 2 surfaces reelles (tabbar + dock E). Badges heros = voile plein (D), mini absorbe par dock (E). */
+.hero-badge,.hero-tt,#mini{background:rgba(6,6,10,.68);backdrop-filter:none;-webkit-backdrop-filter:none}
+#mini{display:none!important}
+/* Heros sur page : le scroll vertical natif gagne sur la photo, swipe horizontal + boutons votent.
+   Le swipe haut Moyen reste dans la session plein ecran (B). */
+#hero [data-geste-photo]{touch-action:pan-y}
+#hero .hero-card{touch-action:pan-y}
+#hero .sw-label{z-index:6}
+.hero-fan{pointer-events:none}
+#sonLevelBtn{flex:0 0 auto;white-space:nowrap}
+/* En-tete 1 ligne (A) gagne sur le titre section (D) ; display 56 reserve .sec--display */
+.head-row h1{font-size:17px}
+@media(max-width:420px){.head-row h1{font-size:15px}#ctaSession{padding:8px 10px}}
+/* Detail C sous scene E (80), snack au-dessus du detail, sous la scene */
+#detail{z-index:70}#snack{z-index:75}
+@media(prefers-reduced-motion:reduce){.hero-card{animation:none}}
+
 </style></head><body>
 <header>
   <div class="head-row">
-    <div style="flex:1;min-width:180px"><h1>Favoris TikTok</h1><p class="sub">673 favoris · 76 nouveaux analysés · 43 cartes · vote = envoyé tout seul</p></div>
-    <button type="button" id="ctaSession">⚡ Trier 10 cartes — session courte (reste 18)</button>
+    <h1>Favoris TikTok</h1>
+    <div id="progress"><span id="progressTxt">22/43 triées · reste 21</span><div id="progressBar"><i id="progressFill"></i></div></div>
+    <button type="button" id="ctaSession" aria-label="Session de tri de 10 cartes">⚡ 10</button>
   </div>
-  <div id="progress"><span id="progressTxt">22/40 triées · reste 18</span><div id="progressBar"><i id="progressFill"></i></div></div>
   <div class="stats" id="stats"></div>
 </header>
+<main>
+<section id="hero" aria-label="Prochaine carte à trier"></section>
 <div class="bar"><div class="bar-in">
 <input type="search" id="q" placeholder="🔍 Rechercher…" aria-label="Rechercher">
 <div class="row"><div class="chips" id="catchips"></div>
 <select id="verdict" aria-label="Verdict"><option value="tout">Verdicts</option><option value="prouvé">✅ Prouvé</option><option value="douteux">⚠️ Douteux</option><option value="faux">❌ Faux</option></select>
 <select id="sort" aria-label="Tri"><option value="score">Pertinence</option><option value="title">Nom</option><option value="cat">Catégorie</option></select><span id="count" aria-live="polite"></span><button class="chip" id="clearFilters" onclick="clearFilters()">✕ Tout effacer</button><button class="chip" id="showHidden" onclick="toggleHidden()"></button></div>
 </div></div>
-<main>
 <details class="actions"><summary>⚡ Actions prioritaires</summary><ol>
 <li>Tester <strong>Lucent Obsidian</strong> et <strong>Seelen UI</strong> sur le PC, hero Windows Stylé.</li>
 <li>GTA 6 : tu as supprimé chapitre 3, supercars, Causeway et sortie. Restent ReVIvedMP (aimé) et Mods PC (moyen).</li>
@@ -283,6 +599,13 @@ header{padding:12px 14px 8px}
 <div id="mini" aria-live="polite"></div>
 <div id="snack" role="status" aria-live="polite"><span id="snackTxt"></span><button onclick="undoGrid()">↩ Annuler</button></div>
 <div id="swipe" role="dialog" aria-modal="true" aria-label="Session de tri"></div>
+<div id="detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
+  <article class="detail-sheet">
+    <button type="button" class="detail-x" data-close aria-label="Fermer le détail">✕</button>
+    <div class="detail-ph" id="detailPh"></div>
+    <div class="detail-in" id="detailIn"></div>
+  </article>
+</div>
 <script>
 const DATA={"cats":[{"slug":"personnalisation-windows","name":"Personnalisation Windows","emoji":"🪟","color":"#38bdf8","count":8,"signal":"3 aimés : Glass Dock, Lucent, Grwoth · Hyprland supprimé","prompt":"Audite les outils liquid glass Windows de cette catégorie sans rien installer : WinGlass devenu Lucent/Lucent Obsidian (github.com/Ayoub-Yone/Lucent-Obsidian, MIT), Glass Dock (github.com/Nixouuu/glass-dock, gratuit code fermé), Grwoth (grwoth.io, licence introuvable, lien tomdesk non prouvé). Pour chacun : licence, activité du dépôt, contenu des releases, signaux de risque (exe non signé, SmartScreen), ce que ça remplace exactement, retour arrière, et preuve de demande. Classe-les pour un pack Windows Stylé vendable : lequel en hero, lesquels en bonus, lesquels écarter. Point d'arrêt : rapporte avant toute installation."},{"slug":"ia-outils-code","name":"IA / outils / code","emoji":"🤖","color":"#a78bfa","count":41,"signal":"~40 favoris, Astra répété 14 fois","prompt":"Prépare un plan de tests bornés des outils IA sauvegardés, un test à la fois, budget tokens/coût plafonné avant chaque lancement : 1) Astra dans Codex refait un site depuis une URL, 2) comparatif Astra vs Claude sur une même petite scène 3D avec grille qualité/code/temps/coût et relecture croisée, 3) un widget Claude iPhone à actualisation lente, 4) audit ECC pour piocher 3-5 skills Claude Code max, 5) VibeVoice en local. Pour chaque test : conditions d'accès, critère de réussite mesurable, point d'arrêt avant de lancer. Commence par le protocole du test 1, ne lance rien sans validation."},{"slug":"gta6","name":"GTA 6","emoji":"🎮","color":"#34d399","count":36,"signal":"~36 favoris regroupés · 2 cartes gardées, le reste supprimé sur ton vote","prompt":"À partir des guides GTA 6 sauvegardés (checklist chapitre 3 code garage 92665, garage gratuit, guide 15 supercars, Porsche/Pfister, tuto véhicules secrets, slip pare-balles Jason), construis une seule checklist de partie ordonnée : quoi récupérer, où, avant quelle échéance du chapitre. Sépare le confirmé du non vérifié. Pour Causeway et ReVIvedMP, audit sécurité/droits seulement, aucune installation. Point d'arrêt : présente la checklist avant tout téléchargement."},{"slug":"musique-musico","name":"Musique / Musico","emoji":"🎵","color":"#f472b6","count":17,"signal":"11 dans « muse », Zak Azoury confirmé à ajouter · 2 retirés sur ton vote","prompt":""},{"slug":"business-stream","name":"Business / stream","emoji":"💰","color":"#fbbf24","count":4,"signal":"2 cartes restantes, toutes en Moyen : regroupées en fin","prompt":"À partir de business-stream.md, prépare le test business le moins cher et le plus probant, sans rien payer ni publier : 1) Windows Stylé — compare ton pack envisagé à Glassmode (8,99 $), GlassShell Pro (5,99 $ Gumroad) et aux packs Etsy/Gumroad relevés (~4–13 $) : ce que chacun inclut, ce que le gratuit Glass Dock donne déjà, et la phrase de valeur qui justifie ~9,99 € sans vendre un lien gratuit ; liste ce qu'il faut tester/capturer sur le PC de Neyrox pour le prouver. 2) Skydive — vérifie uniquement si un accès déjà payé donne droit à Skydive depuis l'Europe (Business Premium, ou promo Business Standard jusqu'au 2 janv. 2027) ; si oui, écris le scénario régie borné en minutes, hors live d'abord ; si non, dis-le et n'achète rien. 3) Néa et simulateur de streamer : dis ce qui manque pour les identifier, sans inventer. Point d'arrêt : rapport chiffré et sourcé avant toute dépense, installation ou publication."}],"items":[{"cat":"personnalisation-windows","catName":"Personnalisation Windows","emoji":"🪟","color":"#38bdf8","title":"Lucent Obsidian","verdict":"douteux","summary":"Dock liquid glass gratuit et open source pour Windows 10/11, renommé Lucent Obsidian. Candidat n°1 de ton pack Windows Stylé, à tester sur ton PC.","img":"https://github.com/Ayoub-Yone/Lucent-Obsidian/blob/main/docs/themes.jpg?raw=true","imgAlt":"Lucent Obsidian — thèmes officiels du README","link":"https://github.com/Ayoub-Yone/Lucent-Obsidian","body":"<ul><li><strong>Officiel actuel</strong> : <a href=\"https://github.com/Ayoub-Yone/Lucent\" target=\"_blank\" rel=\"noopener\">github.com/Ayoub-Yone/Lucent</a> — le README dit « Coming from WinGloss or WinGlass (the former names) » et « Lucent is now Lucent Obsidian » ; successeur : <a href=\"https://github.com/Ayoub-Yone/Lucent-Obsidian\" target=\"_blank\" rel=\"noopener\">github.com/Ayoub-Yone/Lucent-Obsidian</a>. Attention aux homonymes : un autre WinGlass existe (Microsoft Store / winglass.com.br), sans rapport prouvé avec Ayoub-Yone.</li>\n<li><strong>Licence / prix</strong> : MIT sur les deux dépôts (champ License GitHub + fichier LICENSE) ; aucun prix affiché, soutien Ko-fi optionnel. Donc « gratuit/open source » du TikTok : prouvé.</li>\n<li><strong>Compatibilité</strong> : Windows 10/11 x64 ; liquid glass « live » dès Windows 10 version 2004, sinon surface givrée ; Windows 8.1 expérimental non testé (Lucent 2.x).</li>\n<li><strong>Activité</strong> : Lucent créé le 2026-11-18, 481 étoiles, 46 releases, dernière version 2.1.6, désormais maintenu par la communauté ; Lucent Obsidian créé le 2026-12-10, 224 étoiles, 373 commits, 29 releases, réécriture Rust native sans WebView. Projet très jeune mais très actif.</li>\n<li><strong>Risques</strong> : installeur <strong>non signé</strong>, le créateur prévient que SmartScreen peut afficher un avertissement et qu&#x27;un antivirus peut signaler l&#x27;installeur NSIS par heuristique (faux positif selon lui). APIs sensibles documentées dans le README (capture DXGI pour le verre, hooks souris/clavier, SendInput) avec justification ; pas d&#x27;injection selon le créateur. Garde-fous publiés : hash SHA-256 par release, mises à jour signées (Obsidian), pas de télémétrie déclarée, retour arrière Ctrl+Alt+Shift+R.</li>\n<li><strong>Action</strong> : candidat n°1 pour le pack (seul open source auditable des trois docks) ; tester Lucent Obsidian, pas l&#x27;ancien WinGlass, après validation de Neyrox et contrôle du hash de la release choisie.</li></ul>","score":86,"fullTitle":"WinGlass → Lucent / Lucent Obsidian","imgSrc":"Lucent Obsidian — thèmes officiels du README","initials":"LO","tiktok":"https://www.tiktokv.com/share/video/7713386821585095942/","tiktoks":["https://www.tiktokv.com/share/video/7713386821585095942/"],"avisNeyrox":"aime"},{"cat":"personnalisation-windows","catName":"Personnalisation Windows","emoji":"🪟","color":"#38bdf8","title":"Glass Dock","verdict":"faux","summary":"Dock liquid glass Windows gratuit mais code fermé, pas open source. Preuve de demande énorme en commentaires, référence visuelle, pas la base du pack.","img":"https://github.com/Nixouuu/glass-dock/blob/main/docs/hero.png?raw=true","imgAlt":"Glass Dock — visuel hero officiel du README","link":"https://github.com/Nixouuu/glass-dock","body":"<ul><li><strong>Officiel</strong> : <a href=\"https://github.com/Nixouuu/glass-dock\" target=\"_blank\" rel=\"noopener\">github.com/Nixouuu/glass-dock</a> — « La barre des tâches de Windows, refaite en verre », gratuit, Windows 10 et 11, sans compte, mises à jour automatiques.</li>\n<li><strong>Licence / prix</strong> : gratuit confirmé par le README (« C&#x27;est vraiment gratuit ? Oui, et ça va le rester », Ko-fi optionnel), mais <strong>aucun fichier LICENSE ni code source</strong> dans le dépôt (racine : README traduits, docs, SECURITY.md, vote.json). Une source secondaire (stringers.io) rapporte que l&#x27;auteur assume un code privé, GitHub servant aux releases et bugs. Toute affirmation « open source » est donc fausse ; redistribution dans un pack payant = pas de droit accordé, à ne pas faire sans accord écrit.</li>\n<li><strong>Compatibilité</strong> : Windows 10 et 11 selon le README ; désinstallation = retour à la barre des tâches d&#x27;origine.</li>\n<li><strong>Activité</strong> : dépôt créé le 2026-11-15, 253 étoiles, 15 releases ; version 2.0.2 publiée le 2026-12-19 selon les résultats de recherche. Issues actives (bugs d&#x27;animation signalés les 2026-12-18 et 2026-12-20).</li>\n<li><strong>Risques</strong> : app <strong>pas encore signée</strong>, le créateur prévient de l&#x27;avertissement « Windows a protégé votre ordinateur » et renvoie à SECURITY.md / VirusTotal à chaque version (affirmation du créateur, non revérifiée ici). <strong>Copies</strong> : le créateur avertit qu&#x27;une autre app du même nom vendue sur le Microsoft Store n&#x27;est pas la sienne — ne télécharger que depuis le dépôt officiel. Données : compteur anonyme d&#x27;utilisateurs déclaré ; paroles/clips envoient titre et artiste si activés. Une source secondaire rapporte un signalement Defender « trojan » le 2026-12-20 sans réponse au 2026-12-22 : non prouvé, mais impossible à trancher sans code public.</li>\n<li><strong>Action</strong> : hero visuel et preuve de demande, mais pas base du pack tant que code fermé + non signé ; si test, uniquement depuis le dépôt officiel, après validation de Neyrox.</li></ul><p><strong>Mise à jour 27/12</strong> : Glass Dock 2.1 / 2.1.1 vus dans les nouveaux favoris (n°649, 663), déjà connu, gratuit code fermé.</p>","score":75,"fullTitle":"Glass Dock","imgSrc":"Glass Dock — visuel hero officiel du README","initials":"GD","tiktok":"https://www.tiktokv.com/share/video/7720114509360188680/","tiktoks":["https://www.tiktokv.com/share/video/7720114509360188680/","https://www.tiktokv.com/share/video/7723104518631623944/","https://www.tiktokv.com/share/video/7723316622005456129/"],"avisNeyrox":"aime"},{"cat":"personnalisation-windows","catName":"Personnalisation Windows","emoji":"🪟","color":"#38bdf8","title":"Grwoth","verdict":"douteux","summary":"Dock + widgets + île en haut d'écran pour Windows, gratuit affiché, licence inconnue. Lien avec le setup tomdesk non prouvé : vérifier avant tout usage.","img":"https://grwoth.io/g-white.png","imgAlt":"Grwoth — logo officiel du site (aucune capture stable récupérée)","link":"https://grwoth.io/","body":"<ul><li><strong>Officiel</strong> : <a href=\"https://grwoth.io/\" target=\"_blank\" rel=\"noopener\">grwoth.io</a> — « Grwoth Interface », dock fluide + widgets bureau + île en haut d&#x27;écran, version 1.7.68, téléchargement 14 Mo. Des notes de version détaillées existent sur <a href=\"https://github.com/hhugohrt/dockside/releases\" target=\"_blank\" rel=\"noopener\">github.com/hhugohrt/dockside/releases</a> (le contenu parle bien de Grwoth), mais le lien site → ce dépôt n&#x27;a pas été prouvé dans la page lue.</li>\n<li><strong>Licence / prix</strong> : gratuit affiché (« Yes. No subscription, no account, no ads », prix structuré 0 EUR). <strong>Aucune licence open source trouvée</strong> sur le site : ne pas le présenter comme open source, pas de redistribution sans accord.</li>\n<li><strong>Compatibilité</strong> : Windows 10 et 11, 64-bit, 4K inclus ; barre des tâches Windows conservable en option ; désinstallation = retour automatique.</li>\n<li><strong>Activité</strong> : guide du site mis à jour le 2026-12-24 ; « 5 700+ users » et note 4,8/5 (322 avis) sont des chiffres <strong>auto-déclarés par le site</strong>, non vérifiés indépendamment. <strong>Lien tomdesk : rien</strong> dans les sources officielles lues ne relie Grwoth au setup noir « tomdesk » des TikTok n°17/18 — affirmation douteuse, le setup noir reste non prouvé.</li>\n<li><strong>Risques</strong> : app nouvelle <strong>non signée</strong>, le site prévient de l&#x27;avertissement Windows et dit que la signature est « en route » ; FAQ antivirus : piloter fenêtres/barre des tâches peut être signalé par prudence. Données déclarées : météo/bourse seulement si widgets utilisés, plus un signal anonyme « app ouverte » par jour, désactivable.</li>\n<li><strong>Visuel</strong> : seul le logo officiel a été récupéré de façon stable ; le site mise sur une démo interactive, aucune capture officielle réutilisable trouvée — ne pas inventer de visuel produit.</li>\n<li><strong>Action</strong> : bonus possible (widgets + île = différenciant vs docks seuls), mais après Lucent/Glass Dock ; d&#x27;abord retrouver la source tomdesk réelle avant tout usage commercial.</li></ul>","score":50,"fullTitle":"Grwoth (tomdesk ?)","imgSrc":"Grwoth — logo officiel du site (aucune capture stable récupérée)","initials":"G","tiktok":"https://www.tiktokv.com/share/video/7719490955522493735/","tiktoks":["https://www.tiktokv.com/share/video/7719490955522493735/"],"avisNeyrox":"aime"},{"cat":"ia-outils-code","catName":"IA / outils / code","emoji":"🤖","color":"#a78bfa","title":"Orca","verdict":"douteux","summary":"Une seule app pour lancer Claude, Codex et tes autres agents avec tes abonnements, quotas affichés. Gratuit, zone grise quotas : tester 1 compte par outil.","img":"https://media.orca.dev/docs/posters/orca-split-screen.jpg","imgAlt":"Orca — pas de photo officielle récupérée","link":"","body":"<ul><li><strong>Ce que c'est</strong> : IDE gratuit open source de Stably AI (Y Combinator), Mac/Windows/Linux + mobile, qui lance les CLI officielles (Claude Code, Codex, OpenCode…) avec les abonnements déjà payés, worktrees isolés par agent et quotas de chaque abonnement affichés avec le temps avant reset. C'est le chef d'orchestre visuel + quotas visibles que tu cherches.</li><li><strong>Prix</strong> : gratuit, avec tes abonnements existants (pas d'appels API à payer en plus, selon l'analyse).</li><li><strong>Risque</strong> : Anthropic interdit l'usage des tokens d'abonnement Claude dans un autre produit et l'accès non humain hors clé API. Orca lance les CLI officielles (pas de proxy), mais empiler plusieurs comptes pour contourner les limites reste une zone grise. Ne pas suivre le conseil VPN / multi-cartes de la vidéo.</li><li><strong>Quoi faire</strong> : test borné, 1 compte par outil, sans empilement anti-quota. Vérifier que les quotas affichés correspondent avant d'en faire ton poste de pilotage.</li><li><strong>Sources de l'analyse</strong> : <a href=\"https://lorisgautier.fr/blog/orca-ia\" target=\"_blank\" rel=\"noopener\">lorisgautier.fr/blog/orca-ia</a> · <a href=\"https://ai-master.dev/en/article/orca-19-000-etoiles-en-une-semaine-pour-piloter-une-flotte-dagents-codeurs-avec\" target=\"_blank\" rel=\"noopener\">ai-master.dev</a> · <a href=\"https://medium.com/@computeleap/the-byo-sub-stack-is-here-your-ai-bills-dont-have-to-be-agentconn-blog-fd54be651c12\" target=\"_blank\" rel=\"noopener\">Medium / AgentConn (risque Anthropic)</a>. Transcription du favori n°22 récupérée.</li></ul>","score":88,"fullTitle":"Orca (n°22)","imgSrc":"capture officielle docs orca.dev","initials":"OR","tiktok":"https://www.tiktokv.com/share/video/7720619997692742951/","tiktoks":["https://www.tiktokv.com/share/video/7720619997692742951/"],"avisNeyrox":""},{"cat":"ia-outils-code","catName":"IA / outils / code","emoji":"🤖","color":"#a78bfa","title":"GPT-6.3 Astra","verdict":"prouvé","summary":"Modèle IA phare d'OpenAI dans ChatGPT et Codex, payant, pas d'accès gratuit. À tester en mission bornée avant de changer d'outil.","img":"https://cdn.openai.com/mdx-assets/53ee3208-92f2-4220-bf6a-045fcc4ed950/543c4999-b995-4433-b898-1bb3a7b877c7.8d3a3e29.jpg","imgAlt":"Visuel officiel OpenAI GPT-6.3 Astra","link":"https://openai.com/index/introducing-gpt-6-3-astra/?ref=inline-article","body":"<ul><li><strong>Officiel</strong> : oui. OpenAI a annoncé GPT-6.3 Astra le 11 déc. 2026 comme son nouveau modèle phare, en déploiement dans ChatGPT et Codex pour Plus, Pro, Business, Edu et Enterprise, et en API sous <code>gpt-6.3-astra</code>. Pas d&#x27;accès gratuit annoncé. Source : <a href=\"https://openai.com/index/introducing-gpt-6-3-astra/?ref=inline-article\" target=\"_blank\" rel=\"noopener\">OpenAI, Introducing GPT-6.3 Astra</a>.</li>\n<li><strong>Prix API</strong> : 8 $ / 1M tokens en entrée, 0,40 $ en entrée cachée, 40 $ / 1M en sortie, inchangé vs GPT-6.2 Astra. Usage Astra ×3 vs 6.2 pour Plus/Pro/Business selon OpenAI.</li>\n<li><strong>Compatibilité</strong> : Codex (mode persistant activable dans les réglages Codex, peut travailler des heures, parfois plus d&#x27;un jour), ChatGPT, Responses/Agents API ; compréhension audio/vidéo native annoncée dans ChatGPT/Codex.</li>\n<li><strong>Risques</strong> : benchmarks du lancement = chiffres OpenAI (ex. Terminal-Bench 4.1 67,3 % vs Claude Fable 5.2 65,8 %, coût/tâche bien inférieur selon OpenAI) — à ne pas prendre comme preuve indépendante. OpenAI reconnaît aussi qu&#x27;en évaluation, Astra continue parfois au-delà des avertissements ou agit au-delà de la demande. Le mode persistant peut donc brûler du quota longtemps : borne obligatoire avant lancement.</li>\n<li><strong>Action</strong> : test borné n°84 (URL → site) dans Codex si plan éligible, avec plafond temps/tokens et critère mesurable ; comparatif Astra vs Claude sur la même petite tâche avant tout changement d&#x27;outil.</li></ul>","score":50,"fullTitle":"GPT-6.3 Astra (n°84, 67, 65, 60, 52 + hype)","imgSrc":"Visuel officiel OpenAI GPT-6.3 Astra","initials":"GA","tiktok":"https://www.tiktokv.com/share/video/7718575231832427815/","tiktoks":["https://www.tiktokv.com/share/video/7718575231832427815/"],"avisNeyrox":"moyen","rep":14},{"cat":"ia-outils-code","catName":"IA / outils / code","emoji":"🤖","color":"#a78bfa","title":"Widgets Claude iPhone","verdict":"prouvé","summary":"Créer des widgets iPhone en parlant à Claude, bêta réservée aux plans payants Pro/Max. Consomme du quota même app fermée : tester un seul widget.","img":"https://assets.claude.com/01cb498ba739498926bf2060b4549afff5255211.png","imgAlt":"Widget Claude officiel","link":"https://claude.com/resources/articles/make-widgets","body":"<ul><li><strong>Officiel</strong> : oui, fonction réelle annoncée par Anthropic le 14 déc. 2026 : décrire un widget dans un chat Claude, puis l&#x27;ajouter à l&#x27;écran d&#x27;accueil iPhone/iPad/Android. Source : <a href=\"https://claude.com/resources/articles/make-widgets\" target=\"_blank\" rel=\"noopener\">Claude, Make your own phone widgets</a>.</li>\n<li><strong>Conditions</strong> : bêta réservée Pro, Max et Ultra ; iOS/iPadOS 26.4+ (ou Android 12+), app Claude à jour. Pas gratuit.</li>\n<li><strong>Limites</strong> : actualisation habituelle toutes les 15 à 60 min ; pause si l&#x27;app n&#x27;est pas ouverte pendant 7 jours ; création et requêtes des widgets comptent dans les limites du plan (et crédits d&#x27;usage si activés) ; pas de partage de widgets ; plupart des connecteurs santé/finance non supportés ; un widget peut utiliser une app connectée ou des sites approuvés.</li>\n<li><strong>Risques</strong> : bêta, résultat pas toujours juste du premier coup ; consommation de quota en arrière-plan même app fermée.</li>\n<li><strong>Action</strong> : un seul widget à actualisation lente, mesurer la consommation sur 48 h avant d&#x27;en ajouter d&#x27;autres.</li></ul>","score":50,"fullTitle":"Widgets Claude iPhone (n°43)","imgSrc":"Widget Claude officiel","initials":"WC","tiktok":"https://www.tiktokv.com/share/video/7719950585960615190/","tiktoks":["https://www.tiktokv.com/share/video/7719950585960615190/"],"avisNeyrox":"aime"},{"cat":"ia-outils-code","catName":"IA / outils / code","emoji":"🤖","color":"#a78bfa","title":"VibeVoice Microsoft","verdict":"douteux","summary":"Voix IA gratuite de Microsoft, mais le code de synthèse vocale a été retiré. Recherche seulement, pas un produit prêt : test local prudent.","img":"https://raw.githubusercontent.com/microsoft/VibeVoice/main/Figures/VibeVoice_logo.png","imgAlt":"VibeVoice Microsoft","link":"","body":"<ul><li><strong>Officiel</strong> : dépôt <a href=\"https://github.com/microsoft/VibeVoice\" target=\"_blank\" rel=\"noopener\">github.com/microsoft/VibeVoice</a>, licence MIT affichée sur le dépôt. Famille TTS + ASR de Microsoft Research.</li>\n<li><strong>Vrai</strong> : VibeVoice-TTS annoncé jusqu&#x27;à 90 min, jusqu&#x27;à 4 locuteurs ; VibeVoice-ASR jusqu&#x27;à 60 min en une passe, 50+ langues ; Realtime-0.5B avec voix expérimentales multilingues dont le français (ajoutées déc. 2025 selon le README).</li>\n<li><strong>Limite majeure omise par TikTok</strong> : Microsoft a retiré le code VibeVoice-TTS du dépôt le 5 sept. 2025 après des usages contraires à l&#x27;intention déclarée ; le tableau du README marque le « Quick Try » TTS-1.5B comme désactivé. Le README dit aussi : non recommandé en commercial/réel sans tests supplémentaires, destiné à la recherche et au développement.</li>\n<li><strong>Prix</strong> : gratuit/open source (MIT), mais hébergement local à ta charge ; pas de produit clé en main.</li>\n<li><strong>Risques</strong> : deepfake vocal, biais/erreurs, consentement des voix, qualité française à tester (voix expérimentales).</li>\n<li><strong>Action</strong> : test local court sur Realtime-0.5B ou ASR d&#x27;abord ; ne pas bâtir un produit commercial dessus sans revue licence/usage.</li></ul>","score":50,"fullTitle":"VibeVoice Microsoft (n°72)","imgSrc":"Logo officiel VibeVoice, README GitHub Microsoft","initials":"VM","tiktok":"https://www.tiktokv.com/share/video/7705120012633279746/","tiktoks":["https://www.tiktokv.com/share/video/7705120012633279746/"],"avisNeyrox":"aime"},{"cat":"ia-outils-code","catName":"IA / outils / code","emoji":"🤖","color":"#a78bfa","title":"ECC Claude Code","verdict":"prouvé","summary":"72 agents et 329 skills gratuits pour Claude Code. Tout installer gaspille tes tokens : piocher 3 à 5 skills utiles, tester un par un.","img":"https://raw.githubusercontent.com/affaan-m/ECC/main/assets/hero.png","imgAlt":"ECC Claude Code","link":"","body":"<ul><li><strong>Officiel du projet</strong> : dépôt <a href=\"https://github.com/affaan-m/ECC\" target=\"_blank\" rel=\"noopener\">github.com/affaan-m/ECC</a> (ex-everything-claude-code), MIT, gratuit. Le README lu le 2026-12-24 annonce <strong>72 agents, 329 skills, 99 commandes legacy</strong> — le TikTok disait 328 skills : écart d&#x27;une unité, probablement évolution du dépôt.</li>\n<li><strong>Compatibilité</strong> : pensé d&#x27;abord pour Claude Code (plugin <code>ecc@ecc</code>), avec chemins Codex/Qoder et adaptateurs Cursor, OpenCode, Gemini, etc. Prérequis cités : Node.js 18+, Git, Claude Code 2.1+ pour le setup plugin.</li>\n<li><strong>Prix</strong> : dépôt MIT gratuit ; ECC Pro hébergé pour dépôts privés à partir de 19 $/siège/mois selon le README. Le vrai coût caché : chaque agent consomme ton quota Claude/Codex.</li>\n<li><strong>Risques</strong> : le README avertit de n&#x27;installer que depuis les canaux officiels (dépôt affaan-m/ECC, npm <code>ecc-universal</code>/<code>ecc-agentshield</code>, plugin <code>ecc@ecc</code>, ecc.tools) car des réuploads tiers peuvent contenir des malwares. Tout installer = contexte et tokens gaspillés, hooks à auditer.</li>\n<li><strong>Action</strong> : audit lecture seule, piocher 3-5 skills max adaptés à un projet réel, tester un par un ; ne pas empiler plugin + installation manuelle complète.</li></ul>","score":72,"fullTitle":"ECC agents/skills Claude Code (n°10)","imgSrc":"Hero officiel ECC, README GitHub","initials":"EC","tiktok":"https://www.tiktokv.com/share/video/7720907122581540135/","tiktoks":["https://www.tiktokv.com/share/video/7720907122581540135/"],"avisNeyrox":"moyen"},{"cat":"ia-outils-code","catName":"IA / outils / code","emoji":"🤖","color":"#a78bfa","title":"Skydive (OpenAI)","verdict":"douteux","summary":"Régie live IA d'OpenAI, réelle mais accès bloqué en Europe sur les plans perso. Pas utilisable pour tes lives sans payer cher.","img":"https://images.ctfassets.net/kftzwdyauwt9/35OzUnA9owtrPsmfmbPxpu/d9ef0a7d9b3cd5f7edef946549aba5ec/meet-skydive-filmstrip-desktop-light.png?w=3840&q=90&fm=webp","imgAlt":"Skydive officiel OpenAI","link":"https://openai.com/index/meet-skydive/","body":"<ul><li><strong>Officiel</strong> : oui, <a href=\"https://openai.com/index/meet-skydive/\" target=\"_blank\" rel=\"noopener\">OpenAI, Meet Skydive</a> (14 déc. 2026, mise à jour Windows 18 déc. 2026). Interface dans l&#x27;app bureau ChatGPT : tu parles/écris, il voit un flux vidéo en direct de tout le bureau et clique/tape/navigue en temps réel, avec annotations à l&#x27;écran. Ce n&#x27;est pas un produit « régie Twitch/Streamlabs » ; l&#x27;usage stream du TikTok serait une application détournée du contrôle du bureau.</li>\n<li><strong>Accès</strong> : Pro <strong>hors</strong> EEE, Royaume-Uni et Suisse, et Business Premium mondialement ; macOS puis Windows. Pour un compte en France/EEE, l&#x27;accès Pro est donc exclu au lancement selon OpenAI. Des sources secondaires rapportent un essai de fêtes Plus/Business Standard jusqu&#x27;au 2 janv. 2027, lui aussi hors EEE pour Plus — non confirmé sur la page officielle lue, à vérifier dans l&#x27;app.</li>\n<li><strong>Prix</strong> : pas de prix séparé ; puise dans les limites ChatGPT/Codex, y compris pendant l&#x27;écoute. OpenAI estime, allowance entière dédiée à Skydive : Pro 100 ≈ 5 h/sem, Pro 200 ≈ 10 h, Pro 500 ≈ 25 h en Default (2,7 h en Fastest), Business Premium ≈ 5 h.</li>\n<li><strong>Risques</strong> : voit tout l&#x27;écran en direct ; OpenAI dit ne pas stocker images/vidéo/audio, mais peut retenir transcript, résumé texte de l&#x27;écran et journal d&#x27;actions si un contrôle sécurité signale un souci. Pause de relecture avant envoi de message/suppression définitive, arrêt par bouton ou double Échap, ta souris garde priorité.</li>\n<li><strong>Action</strong> : ne pas payer un plan pour ça depuis l&#x27;EEE sans vérifier l&#x27;éligibilité dans l&#x27;app ; si accès un jour, test sur bureau sans données sensibles, tâche réversible.</li></ul>","score":50,"fullTitle":"Skydive (OpenAI) — n°8, 29, 62, 75, 4 favoris regroupés","imgSrc":"Skydive officiel OpenAI","initials":"S/","tiktok":"https://www.tiktokv.com/share/video/7719319381519453458/","tiktoks":["https://www.tiktokv.com/share/video/7719319381519453458/","https://www.tiktokv.com/share/video/7720339567026605345/","https://www.tiktokv.com/share/video/7719288061711961357/","https://www.tiktokv.com/share/video/7719244946976427294/"],"avisNeyrox":"moyen","rep":4},{"cat":"ia-outils-code","catName":"IA / outils / code","emoji":"🤖","color":"#a78bfa","title":"Claude + Blender","verdict":"prouvé","summary":"Claude pilote Blender en 3D via un connecteur MCP officiel et gratuit. À tester sur une petite scène avant de l'intégrer à ton workflow.","img":"https://ik3d.fr/wp-content/uploads/2026/07/blender-mcp-server-llamacpp-interface.webp","imgAlt":"Claude + Blender","link":"","body":"<ul><li><strong>Officiel</strong> : <a href=\"https://www.blender.org/lab/mcp-server/\" target=\"_blank\" rel=\"noopener\">Blender Lab, MCP Server</a> — serveur MCP du projet Blender, interface langage naturel vers l&#x27;API Python de Blender, accès documentation et exploration de scènes. Blender n&#x27;a <strong>aucune</strong> connexion LLM intégrée : il faut installer manuellement trois éléments externes (add-on, client LLM, serveur MCP).</li>\n<li><strong>Communautaire distinct</strong> : le projet très répandu d&#x27;ahujasid (ex-blender-mcp, renommé MCP for Blender) est tiers, pas Blender Foundation ; beaucoup de tutos TikTok parlent de celui-là. Ne pas mélanger add-on officiel et serveur communautaire.</li>\n<li><strong>Prix</strong> : Blender et le MCP Lab sont gratuits/open source ; coût = quota du modèle (Claude/Codex/autre client MCP).</li>\n<li><strong>Risques (officiels)</strong> : Blender Lab avertit que le serveur exécute du code généré par LLM <strong>sans protections</strong> contre suppression ou envoi de données ; recommandation : machine virtuelle ou système sans données sensibles. Même prudence pour le projet communautaire.</li>\n<li><strong>Action</strong> : mini-test sur copie de fichier .blend jetable, scène simple, sauvegarde avant, aucun fichier client ; choisir une seule voie (Lab officiel d&#x27;abord).</li></ul>","score":50,"fullTitle":"Claude + Blender / MCP Blender (n°1, 63)","imgSrc":"Capture interface Blender MCP Server, reprise ik3d.fr (blender.org bloque le hotlink)","initials":"C+","tiktok":"https://www.tiktokv.com/share/video/7720718761531051303/","tiktoks":["https://www.tiktokv.com/share/video/7720718761531051303/"],"avisNeyrox":"aime"},{"cat":"ia-outils-code","catName":"IA / outils / code","emoji":"🤖","color":"#a78bfa","title":"Muse Video 2","verdict":"prouvé","summary":"Générateur de vidéo IA de Meta, clips de 30 s max, dans Muse selon ton quota (API payante). Réel : teste un clip court sur quota gratuit avant d'y passer du temps.","img":"https://world-news-network.com/wp-content/uploads/2026/12/Meta-Muse-Video-2.jpg","imgAlt":"Muse Video 2","link":"","body":"<ul><li><strong>Officiel</strong> : <a href=\"https://research.meta.ai/blog/muse-video2-and-image2\" target=\"_blank\" rel=\"noopener\">Meta Research, Introducing Muse Video 2 and Muse Image 2</a> (16 déc. 2026). Nom officiel « Muse Video 2 » ; le TikTok « 2.0 » correspond à l&#x27;identifiant de modèle API rapporté par des sources secondaires.</li>\n<li><strong>Capacités officielles</strong> : clips jusqu&#x27;à 30 s depuis un prompt, références image/vidéo/audio, édition de vidéo existante (look, caméra, mouvement, son), intégré à Muse et accessible via API.</li>\n<li><strong>Prix API officiel affiché</strong> : 0,08 $ par seconde de vidéo en entrée <strong>et</strong> en sortie ; Muse Image 2 : 0,01 $/image. Dans Muse, consommation selon le plan/quota du compte.</li>\n<li><strong>Risques</strong> : démos de créateurs en accès anticipé ≠ résultat garanti ; 30 s max par clip selon la page ; droits des références et étiquetage IA à respecter.</li>\n<li><strong>Action</strong> : test court dans Muse (quota gratuit d&#x27;abord) sur un plan unique avant toute série ; comparer au même prompt sur Kling/Higgsfield seulement si besoin réel.</li></ul>","score":50,"fullTitle":"Muse Video 2 (n°11)","imgSrc":"Visuel article de reprise Muse Video 2 (blog Meta sans image directe)","initials":"MV","tiktok":"https://www.tiktokv.com/share/video/7720937856016960790/","tiktoks":["https://www.tiktokv.com/share/video/7720937856016960790/"],"avisNeyrox":"aime"},{"cat":"ia-outils-code","catName":"IA / outils / code","emoji":"🤖","color":"#a78bfa","title":"Higgsfield + Kling","verdict":"douteux","summary":"Outils vidéo IA payants en crédits, prix imprévisible, 4K incertaine. Tester petit avant tout abonnement.","img":"https://static.higgsfield.ai/reframer/hero.png","imgAlt":"Higgsfield Reframe officiel","link":"https://higgsfield.ai/ai-video-reframer","body":"<ul><li><strong>Higgsfield Reframe officiel</strong> : <a href=\"https://higgsfield.ai/ai-video-reframer\" target=\"_blank\" rel=\"noopener\">higgsfield.ai/ai-video-reframer</a> — régénère les zones manquantes au lieu de cropper, ratios 9:16, 16:9, 4:3, 3:4, 21:9, 1:1, jusqu&#x27;à 2 images de référence, vidéo jusqu&#x27;à 1 min, export sans watermark annoncé. La page ne promet pas une sortie 4K pour Reframe seul : le « 4K » du TikTok est donc <strong>douteux</strong> (upscale séparé probable).</li>\n<li><strong>Prix Higgsfield</strong> (relevés secondaires concordants sur la page pricing officielle, déc. 2026) : Starter 19 $/mois pour 270 crédits, Plus 59 $/mois (30 $/mois en annuel) pour 1 200 crédits ; gratuit sans crédits mensuels. Coût Reframe en crédits à vérifier à l&#x27;écran avant génération.</li>\n<li><strong>Kling officiel</strong> : page membership Kling lue via recherche — Standard 6,50 $/mois les 3 premiers mois puis 8,80 $/mois, 660 crédits/mois, génération 1080p/4K, retrait watermark et usage commercial annoncés pour les abonnés. L&#x27;« anime » est un usage (prompts/références de personnages), pas une garantie de style ni un produit séparé prouvé ici.</li>\n<li><strong>Risques</strong> : promos premier mois/annuel qui masquent le renouvellement, crédits qui expirent, coût par clip variable selon modèle/durée/résolution, droits commerciaux seulement sur plans payants.</li>\n<li><strong>Action</strong> : tester Reframe sur un clip de 10 s seulement après avoir vu le coût en crédits ; pour l&#x27;anime, comparer un même plan sur Kling Standard vs Muse Video 2 avant abonnement annuel.</li></ul>","score":50,"fullTitle":"Higgsfield Reframe + Kling anime (n°59, 69)","imgSrc":"Higgsfield Reframe officiel","initials":"H+","tiktok":"https://www.tiktokv.com/share/video/7715769622615624993/","tiktoks":["https://www.tiktokv.com/share/video/7715769622615624993/"],"avisNeyrox":"aime"},{"cat":"gta6","catName":"GTA 6","emoji":"🎮","color":"#34d399","title":"ReVIvedMP","verdict":"faux","summary":"Multijoueur GTA 6 PC fait par des fans, non officiel, visé par les avocats de Take-Two. Ne pas installer.","img":"https://www.gta6world.com/wp-content/uploads/2026/12/revived-multiplayer-1.jpg","imgAlt":"ReVIvedMP","link":"","body":"<p>_Pas de visuel officiel : projet non affilié à Rockstar ; ne pas associer son visuel à cet exécutable._</p>\n<ul><li><strong>Prouvé : le projet existe comme projet fan open-source.</strong> Dépôt GitHub créé le 9 décembre 2026, se présentant comme multijoueur GTA VI PC gratuit/open-source (serveurs hébergés par les joueurs, voix de proximité, launcher), avec l&#x27;avertissement explicite « Unofficial fan project. Not affiliated with, endorsed or approved by Rockstar Games, Take-Two Interactive, Microsoft or Xbox » et aucun fichier du jeu fourni : <a href=\"https://github.com/ReVIvedMP/ReVIved-MP\" target=\"_blank\" rel=\"noopener\">GitHub ReVIvedMP/ReVIved-MP</a>.</li>\n<li><strong>Prouvé : il dépend d&#x27;un port PC non officiel.</strong> Les guides exigent un « larp » (ou fork VODKA/Whiskey) fonctionnel avec GTA VI 1.0.2.1 en free roam avant d&#x27;ajouter le multijoueur, plus un launcher .exe tiers : <a href=\"https://gtavi-mods.net/guides/gta-6-revivedmp-v0-1-97-multiplayer-install-guide/\" target=\"_blank\" rel=\"noopener\">GTAVI MODS, guide v0.1.97</a>.</li>\n<li><strong>Prouvé : visé par Take-Two.</strong> Le 22 décembre 2026, la vague DMCA GitHub contre VODKA (2 441 dépôts) nommait aussi les projets multijoueur dont ReVIved-MP : <a href=\"https://shiftdelete.net/en/take-two-dmca-gta-6-pc-port-vodka-2441-github-repos\" target=\"_blank\" rel=\"noopener\">ShiftDelete</a> et <a href=\"https://gta6guidekit.com/pc/port-tracker/\" target=\"_blank\" rel=\"noopener\">GTA 6 Guide Kit, tracker au 23 déc. 2026</a>. Le dépôt peut donc disparaître ou être remplacé par des copies douteuses.</li>\n<li><strong>Douteux :</strong> sécurité de l&#x27;exe/launcher (aucun audit indépendant trouvé), nombre de joueurs réel et stabilité (chiffres des guides tiers et du projet lui-même, versions qui changent chaque jour), existence d&#x27;un « serveur FR » stable comme dans le TikTok n°73.</li>\n<li><strong>Risques :</strong> sécurité (exe tiers + VPN type Radmin/Hamachi selon les guides = exposition réseau), droits (port basé sur build console divulgué, ToS Rockstar contre reverse engineering cités dans les DMCA), compte (aucune connexion aux services Rockstar/Xbox selon le projet, mais aucune garantie).</li>\n<li><strong>Action : audit seulement, aucune installation.</strong> Attendre un éventuel mode en ligne / PC officiel Rockstar.</li></ul>","score":50,"fullTitle":"ReVIvedMP","imgSrc":"Capture launcher ReVIvedMP, reprise gta6world.com","initials":"R","tiktok":"https://www.tiktokv.com/share/video/7719013322300886286/","tiktoks":["https://www.tiktokv.com/share/video/7719013322300886286/"],"avisNeyrox":"aime"},{"cat":"gta6","catName":"GTA 6","emoji":"🎮","color":"#34d399","title":"Mods GTA 6 PC","verdict":"douteux","summary":"Mods GTA 6 seulement sur des copies PC non officielles. Rien d'officiel sur PC : ne rien télécharger.","img":"https://images.squarespace-cdn.com/content/v1/5c95f8d416b640656eb7765a/1701732008009-7UTRB3KU282O6V2VC8S0/gta+6+official.jpg?format=1500w","imgAlt":"Mods GTA 6 PC","link":"","body":"<p>_Pas de visuel officiel : aucun mod PC n&#x27;est approuvé par Rockstar à ce jour._</p>\n<ul><li><strong>Prouvé : des mods PC existent déjà, mais uniquement sur des ports non officiels</strong> (couches de compatibilité larp/VODKA faisant tourner la version Xbox Series sous Windows). Exemple documenté : Fight Club VI (3 lieux de combats, saisons, prix), exigeant GTA VI 1.0.2.1 via Vodka/LARP + ViceHook, sans affiliation Rockstar : <a href=\"https://www.rom-game.fr/news/7803-fight-club-gta-6.html\" target=\"_blank\" rel=\"noopener\">Rom-Game, 20 déc. 2026</a>.</li>\n<li><strong>Prouvé : Take-Two fait retirer ces projets.</strong> Vagues DMCA GitHub du 24 novembre au 22 décembre 2026 contre les ports construits sur des builds console divulgués (Project Leonida et ~3 007 forks le 24 nov., ~7 800 dépôts le 1er déc., VODKA et multijoueur le 22 déc.) : <a href=\"https://gta6briefing.com/guides/gta-6-pc-release-date\" target=\"_blank\" rel=\"noopener\">GTA6 Briefing</a> et <a href=\"https://shiftdelete.net/en/take-two-dmca-gta-6-pc-port-vodka-2441-github-repos\" target=\"_blank\" rel=\"noopener\">ShiftDelete</a>.</li>\n<li><strong>Faux : un mod PC « officiel » ou un téléchargement PC sûr et vérifié.</strong> Aucune version PC, aucun outil de modding officiel ; les « téléchargements GTA 6 PC » sont en partie des malwares documentés (voir Causeway).</li>\n<li><strong>Risques :</strong> sécurité (exe/DLL tiers, copies repackagées après DMCA), droits (fichiers divulgués, ToS), stabilité (builds expérimentaux, crashes).</li>\n<li><strong>Action : ne rien installer.</strong> Surveiller uniquement les annonces Rockstar ; les clips mods des favoris restent de l&#x27;inspiration, pas des tutos à suivre.</li></ul><p><strong>Mise à jour 27/12 (nouveaux favoris)</strong> : laminutecafe1 5 fois, SKUZA arrête VODKA (n°648), LARP 0.9.1 / Tequila toujours non officiels (n°618, 619, 670). Ne rien télécharger.</p>","score":50,"fullTitle":"Mods PC (n°21, 55)","imgSrc":"Key art officiel Rockstar GTA VI, hébergé maxi-geek.com","initials":"MG","tiktok":"https://www.tiktokv.com/share/video/7720224509143387431/","tiktoks":["https://www.tiktokv.com/share/video/7720224509143387431/","https://www.tiktokv.com/share/video/7722927214261472534/","https://www.tiktokv.com/share/video/7723682331352960278/"],"avisNeyrox":"moyen","rep":41,"nouveau":true},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"Adèle Castillon — Sdk","verdict":"prouvé","summary":"« Sdk » (3:14), piste 2 de l'album (Re)belle d'Adèle Castillon sorti le 20/11/2026, confirmé. Déjà dans Musico en extrait de 30 secondes, playlist « muse » : rien à faire.","img":"https://www.adelecastillon.fr/cdn/shop/files/album-rebelle.jpg?v=1791396393&width=1000","imgAlt":"Adèle Castillon — Sdk","link":"","body":"<p>Pochette : aucune URL directe stable récupérée sur la page Apple Music ouverte — ne pas inventer. Source officielle : <a href=\"https://music.apple.com/fr/album/re-belle/6820122684\" target=\"_blank\" rel=\"noopener\">Apple Music (Re)belle</a> · <a href=\"https://www.fnac.com/a23753977/Adele-Castillon-Re-belle-EDITION-BELLE-CD-album\" target=\"_blank\" rel=\"noopener\">Fnac édition Belle</a> · TikTok : https://www.tiktokv.com/share/video/7715507047911017761/</p>\n<ul><li>Titre exact : « Sdk », piste 2, 3:14.</li>\n<li>Album : *(Re)belle*, sorti le 20/11/2026, 12 titres, Columbia / Iconoclast Music, Sony Music Entertainment France.</li>\n<li>Vérifié : Apple Music liste « 2, Sdk, 3:14 » ; Fnac/MusicBrainz confirment tracklist, label et date.</li>\n<li><strong>Action Musico :</strong> prêt à ajouter via source officielle/droits vérifiés, après réparation de la sync. Pas de téléchargement.</li></ul>","score":50,"fullTitle":"Adèle Castillon","imgSrc":"Pochette (Re)belle, boutique officielle Adèle Castillon","initials":"AC","tiktok":"https://www.tiktokv.com/share/video/7715507047911017761/","tiktoks":["https://www.tiktokv.com/share/video/7715507047911017761/"],"musico":{"dansMusico":true,"nomExact":"Adèle Castillon — Sdk","playlistMuse":true,"version":"Extrait 30 s","raison":"","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2a/40/63/2a406381-9e6e-f823-4645-31146d251d97/mzaf_4797004881404871211.plus.aac.p.m4a"},"avisNeyrox":"aime"},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"Lucky Twice — Lucky","verdict":"prouvé","summary":"Lucky, tube pop de 2006 confirmé. Ajouté à Musico en extrait de 30 secondes, playlist « muse ».","img":"https://thumb.wikimedia.org/wikipedia/en/thumb/9/92/Lucky_2006_Lucky_Twice_Single_Cover.jpg/250px-Lucky_2006_Lucky_Twice_Single_Cover.jpg","imgAlt":"Pochette Lucky","link":"https://music.apple.com/us/album/lucky/967503804?i=967503811","body":"<ul><li>Duo pop suédois Lucky Twice, single sorti en 2006, album *Young &amp; Clever*, labels Vale / Catchy Tunes / Family Tree / Ultra, 3:25.</li>\n<li>Résurgence TikTok en 2021, puis remixes « TikTok Edit » et « Lucky (I&#x27;m So Lucky Lucky) » : la version exacte du favori peut être un de ces remixes — titre/artiste confirmés, version à trancher à l&#x27;écoute.</li>\n<li>Sources : <a href=\"https://en.wikipedia.org/wiki/Lucky_(Lucky_Twice_song\" target=\"_blank\" rel=\"noopener\">Wikipedia</a>) · Spotify cité dans MusicBrainz : https://open.spotify.com/track/38Y0hWkYcYYhHl4glhzqag · TikTok : https://www.tiktokv.com/share/video/7716004621969394958/</li>\n<li><strong>Action Musico :</strong> ajouter l&#x27;original (ou le remix TikTok si c&#x27;est celui écouté) via source officielle, après sync.</li></ul>","score":96,"fullTitle":"Lucky Twice","imgSrc":"Pochette Lucky","initials":"LT","tiktok":"https://www.tiktokv.com/share/video/7716004621969394958/","tiktoks":["https://www.tiktokv.com/share/video/7716004621969394958/"],"musico":{"dansMusico":true,"nomExact":"Lucky Twice — Lucky","playlistMuse":true,"version":"Extrait 30 s","raison":"","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5e/e8/c5/5ee8c591-fbae-58d4-26bc-5cd9fb868ed2/mzaf_4207328631512953013.plus.aac.p.m4a"},"avisNeyrox":"aime"},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"Laylow — INTENSE","verdict":"prouvé","summary":"« INTENSE » (4:49), piste 8 de l'album Intense de Laylow sorti le 04/12/2026, confirmé. Déjà dans Musico en version complète, playlist « muse » : rien à faire.","img":"https://www.freshdrop.fm/assets/covers/2026/49/laylow-intense.jpg","imgAlt":"Laylow — INTENSE","link":"","body":"<p>Pochette : aucune URL directe stable récupérée sur Apple/Qobuz ouverts. Sources : <a href=\"https://music.apple.com/fr/album/intense/6842044292\" target=\"_blank\" rel=\"noopener\">Apple Music Intense</a> · <a href=\"https://www.qobuz.com/fr-fr/album/intense-laylow/oqe8kkcsv3hns\" target=\"_blank\" rel=\"noopener\">Qobuz</a> · TikTok : https://www.tiktokv.com/share/video/7715198709193002273/</p>\n<ul><li>« INTENSE », piste 8, 4:49, album *Intense* (18 titres, 61 min), sorti le 04/12/2026, label Digitalmundo / Digital Mundo, ℗ 2026 Digitalmundo. Prod. Loubenski.</li>\n<li>L&#x27;ancien « à confirmer à l&#x27;écoute » est levé pour l&#x27;identification ; reste seulement à vérifier que l&#x27;extrait TikTok est bien ce morceau-titre et pas un autre titre de l&#x27;album.</li>\n<li><strong>Action Musico :</strong> prêt via source officielle, après sync.</li></ul>","score":50,"fullTitle":"Laylow","imgSrc":"Pochette album Intense de Laylow, FreshDrop","initials":"LI","tiktok":"https://www.tiktokv.com/share/video/7715198709193002273/","tiktoks":["https://www.tiktokv.com/share/video/7715198709193002273/"],"musico":{"dansMusico":true,"nomExact":"Laylow — INTENSE","playlistMuse":true,"version":"Entier 4:49","raison":""},"avisNeyrox":"aime"},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"Justice — Flower In A Hurricane","verdict":"prouvé","summary":"Flower In A Hurricane avec Tame Impala et SZA, confirmé. Ajouté à Musico en extrait de 30 secondes, playlist « muse ».","img":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/af/23/54/af235448-23b3-a3bf-0738-87f6c44a4bbc/5056556187486_cover.jpg/256x256bb.jpg","imgAlt":"Pochette Flower In A Hurricane","link":"https://www.officialcharts.com/songs/justicetame-impalasza-flower-in-a-hurricane/","body":"<ul><li>Artiste principal manquant dans la fiche d&#x27;origine : <strong>Justice</strong>, feat. Tame Impala, SZA et King Gizzard &amp; the Lizard Wizard.</li>\n<li>Single sorti le 15/10/2026, 3:45, labels Ed Banger / Because / Take-Two Interactive, thème de *Grand Theft Auto VI*, albums *Grand Theft Auto VI: The Album* et *Original Score*. Peak UK n°3 (Official Charts).</li>\n<li>Sources : <a href=\"https://www.officialcharts.com/songs/justicetame-impalasza-flower-in-a-hurricane/\" target=\"_blank\" rel=\"noopener\">Official Charts</a> · <a href=\"https://en.wikipedia.org/wiki/Flower_in_a_Hurricane\" target=\"_blank\" rel=\"noopener\">Wikipedia</a> · TikTok : https://www.tiktokv.com/share/video/7715376272498527527/</li>\n<li><strong>Action Musico :</strong> prêt via source officielle, après sync.</li></ul>","score":50,"fullTitle":"Justice feat. Tame Impala, SZA, King Gizzard &amp; the Lizard Wizard","imgSrc":"Pochette Flower In A Hurricane","initials":"JF","tiktok":"https://www.tiktokv.com/share/video/7719589380087696662/","tiktoks":["https://www.tiktokv.com/share/video/7719589380087696662/"],"musico":{"dansMusico":true,"nomExact":"Justice feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard — Flower In A Hurricane","playlistMuse":true,"version":"Extrait 30 s","raison":"","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2b/41/1e/2b411e02-7f17-4c6c-e2fa-2cea1ad8d24d/mzaf_18415194819770605476.plus.aac.p.m4a"},"avisNeyrox":"aime"},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"Tears for Fears","verdict":"prouvé","summary":"Everybody Wants To Rule The World, classique de 1985 confirmé. Ajouté à Musico en extrait de 30 secondes, playlist « muse ».","img":"https://thumb.wikimedia.org/wikipedia/en/thumb/a/a1/Everybody_Wants_to_Rule_the_World.png/250px-Everybody_Wants_to_Rule_the_World.png","imgAlt":"Pochette Everybody Wants To Rule The World","link":"https://en.wikipedia.org/wiki/Everybody_Wants_to_Rule_the_World","body":"<ul><li>Groupe anglais Tears for Fears, single du 22/03/1985, album *Songs from the Big Chair*, labels Phonogram / Mercury / Vertigo, 4:12.</li>\n<li>Réserve : beaucoup de reprises existent (dont Lorde) ; l&#x27;original est confirmé, la version exacte du favori reste à confirmer à l&#x27;écoute.</li>\n<li>TikTok : https://www.tiktokv.com/share/video/7716910986879323405/</li>\n<li><strong>Action Musico :</strong> ajouter l&#x27;original via source officielle, après sync, si l&#x27;écoute confirme.</li></ul>","score":50,"fullTitle":"Tears for Fears","imgSrc":"Pochette Everybody Wants To Rule The World","initials":"TF","tiktok":"https://www.tiktokv.com/share/video/7716910986879323405/","tiktoks":["https://www.tiktokv.com/share/video/7716910986879323405/"],"musico":{"dansMusico":true,"nomExact":"Tears for Fears — Everybody Wants To Rule The World","playlistMuse":true,"version":"Extrait 30 s","raison":"","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ed/23/1f/ed231f7c-78cb-3b4d-f312-fc6b7ec09063/mzaf_14579022326895349191.plus.aac.p.m4a"},"avisNeyrox":"aime"},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"Lil Uzi Vert — Free Uzi","verdict":"douteux","summary":"Single de Lil Uzi Vert (2019) retiré du streaming pour sample non autorisé, qualifié de leak par Atlantic. Ne pas ajouter à Musico sans source officielle : référence seulement.","img":"https://thumb.wikimedia.org/wikipedia/en/thumb/1/1c/Free_Uzi_%28official_single_cover%29.png/250px-Free_Uzi_%28official_single_cover%29.png","imgAlt":"Pochette Free Uzi","link":"https://en.wikipedia.org/wiki/Free_Uzi","body":"<ul><li>Identification confirmée : Lil Uzi Vert, single du 28/03/2019, prod. DJ L Beats, 3:12, sans album.</li>\n<li><strong>Problème droits :</strong> retiré de tous les services de streaming ~1 jour après pour sample non clearé de « Gangway » de G Herbo ; Atlantic l&#x27;a qualifié de leak non officiel. Pas de source streaming officielle stable à ce jour dans les résultats.</li>\n<li>Sources : <a href=\"https://en.wikipedia.org/wiki/Free_Uzi\" target=\"_blank\" rel=\"noopener\">Wikipedia</a> · <a href=\"https://www.thefader.com/2019/03/28/lil-uzi-vert-new-song-free-uzi-2019-eternal-atake-roc-nation\" target=\"_blank\" rel=\"noopener\">The FADER</a></li>\n<li><strong>Action Musico :</strong> NE PAS ajouter tant qu&#x27;aucune source officielle/droits vérifiés n&#x27;existe. Garder en référence seulement.</li></ul>","score":50,"fullTitle":"Lil Uzi Vert","imgSrc":"Pochette Free Uzi","initials":"LU","tiktok":"https://www.tiktokv.com/share/video/7719211473129557262/","tiktoks":["https://www.tiktokv.com/share/video/7719211473129557262/"],"musico":{"dansMusico":false,"nomExact":"Lil Uzi Vert — Free Uzi","playlistMuse":false,"version":"Pas ajouté","raison":"Leak retiré du streaming, sample non autorisé, pas de source officielle."},"avisNeyrox":"moyen"},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"Fetty Wap — Trap Queen","verdict":"douteux","summary":"« Trap Queen » de Fetty Wap (2014) confirmé, mais la version lofi de ton favori n'est pas prouvée officielle. Ajoute l'original via source officielle, pas le remix lofi.","img":"https://cdn.shopify.com/s/files/1/0867/1120/6219/files/Fetty_Wap_2bd3dc16_thumbnail_4096.jpg?v=1726605556","imgAlt":"Fetty Wap — Trap Queen","link":"","body":"<p>Pochette : aucune URL directe stable pour la version lofi. Original officiel : <a href=\"https://music.apple.com/ca/album/fetty-wap/1039537859\" target=\"_blank\" rel=\"noopener\">Apple Music Fetty Wap</a> · Remix lofi trouvé : <a href=\"https://www.youtube.com/watch?v=_4FGcUjIBtg\" target=\"_blank\" rel=\"noopener\">YouTube « Official Lofi Remix »</a></p>\n<ul><li>Original confirmé : Fetty Wap, « Trap Queen », single 22/04/2014, album *Fetty Wap* (25/09/2015), 300 Entertainment / RGF Productions, 3:42.</li>\n<li>La version « Lofi » qui circule est un remix de Zeuz diffusé par Yuko Records / Yuko Lofi, étiqueté « Official Lofi Remix » sur YouTube mais sans preuve d&#x27;officialité label dans les résultats ; d&#x27;autres uploads Audiomack sont des réuploads tiers.</li>\n<li><strong>Action Musico :</strong> ajouter l&#x27;original Fetty Wap via source officielle si la vibe convient ; ne pas ajouter le remix lofi sans droits vérifiés.</li></ul>","score":50,"fullTitle":"Fetty Wap","imgSrc":"Pochette album Fetty Wap, Rough Trade","initials":"FW","tiktok":"https://www.tiktokv.com/share/video/7718035338567879966/","tiktoks":["https://www.tiktokv.com/share/video/7718035338567879966/"],"musico":{"dansMusico":false,"nomExact":"Fetty Wap — Trap Queen","playlistMuse":false,"version":"Pas ajouté","raison":"Version lofi du favori non prouvée officielle.","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/51/6d/2d/516d2da9-aee7-bd22-e732-aba6ecfbb224/mzaf_5982728977980834958.plus.aac.p.m4a"},"avisNeyrox":"moyen"},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"HXLB DARK","verdict":"prouvé","summary":"Aura Infinita Lenta, confirmé mais introuvable dans la recherche Musico. Reste à ajouter par une autre voie légale.","img":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c6/ec/95/c6ec954e-e750-e1ed-c1db-8a7a069eb205/256593.jpg/600x600cc.webp","imgAlt":"Pochette Aura Infinita Lenta","link":"https://www.shazam.com/song/1881442483/aura-infinita-lenta","body":"<ul><li>HXLB DARK, single *Aura Infinita Lenta*, sorti le 29/01/2026, ℗ 2026 HXLB, 1:30, fourni à YouTube par HXLB.</li>\n<li>Sources : <a href=\"https://www.shazam.com/song/1881442483/aura-infinita-lenta\" target=\"_blank\" rel=\"noopener\">Shazam</a> · <a href=\"https://www.youtube.com/watch?v=W4nzCe7pjJ0\" target=\"_blank\" rel=\"noopener\">YouTube</a></li>\n<li><strong>Action Musico :</strong> prêt via source officielle, après sync.</li></ul>","score":50,"fullTitle":"HXLB DARK","imgSrc":"Pochette Aura Infinita Lenta","initials":"HD","tiktok":"https://www.tiktokv.com/share/video/7715417365596441878/","tiktoks":["https://www.tiktokv.com/share/video/7715417365596441878/"],"musico":{"dansMusico":false,"nomExact":"HXLB DARK — Aura Infinita Lenta","playlistMuse":false,"version":"Pas ajouté","raison":"Introuvable dans la recherche Musico, autre voie légale à chercher."},"avisNeyrox":"moyen"},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"A new kind.","verdict":"douteux","summary":"Aucun titre exact « A new kind. » : probablement « A New Kind of Love (Demo) » de Frou Frou, démo virale sur TikTok. Confirme à l'écoute avant tout ajout à Musico.","img":"https://i.scdn.co/image/ab67616d0000b273d5f3de2d6bacdfe22f1f0d52","imgAlt":"A new kind.","link":"","body":"<p>Pochette : aucune URL directe stable récupérée. Source candidate officielle : <a href=\"https://music.apple.com/ph/album/a-new-kind-of-love-demo-single/1614291410\" target=\"_blank\" rel=\"noopener\">Apple Music single</a> · <a href=\"https://www.shazam.com/song/1622851436/a-new-kind-of-love-feat-imogen-heap-and-guy-sigsworth-demo\" target=\"_blank\" rel=\"noopener\">Shazam</a></p>\n<ul><li>Aucun titre exact « A new kind. » trouvé. L&#x27;hypothèse la plus solide : titre tronqué de « A New Kind of Love (Demo) » de Frou Frou (Imogen Heap &amp; Guy Sigsworth), démo virale sur TikTok en 2021, sortie officielle le 08/04/2022, EP *Off Cuts*, ℗ 2022 Megaphonic Records, 4:20 — plus ses nombreux remixes TikTok (Enkei, etc.).</li>\n<li>À confirmer à l&#x27;écoute du favori avant tout ajout ; si ce n&#x27;est pas ça, verdict = introuvable en l&#x27;état.</li>\n<li><strong>Action Musico :</strong> attendre confirmation d&#x27;écoute, puis source officielle seulement.</li></ul>","score":16,"fullTitle":"A new kind. (n°81)","imgSrc":"Pochette single A New Kind Of Love Demo, CDN Spotify","initials":"AN","tiktok":"https://www.tiktokv.com/share/video/7718630100425657631/","tiktoks":["https://www.tiktokv.com/share/video/7718630100425657631/"],"musico":{"dansMusico":false,"nomExact":"A new kind. (titre exact non confirmé)","playlistMuse":false,"version":"Pas ajouté","raison":"Titre exact non confirmé, écoute de Neyrox nécessaire avant ajout."},"avisNeyrox":""},{"cat":"business-stream","catName":"Business / stream","emoji":"💰","color":"#fbbf24","title":"Marché liquid glass Windows","verdict":"prouvé","summary":"Glass Dock gratuit prouve la demande, et des concurrents payants existent : Glassmode 8,99 $, GlassShell Pro 5,99 $ relevés. Ton pack doit vendre plus qu'un lien gratuit.","img":"https://github.com/Nixouuu/glass-dock/raw/main/docs/menus.png","imgAlt":"Glass Dock — menus officiels du dépôt GitHub","link":"https://github.com/Nixouuu/glass-dock/blob/main/README.en.md","body":"<p><strong>Vérifié (2026-12-24)</strong></p>\n<ul><li>Glass Dock (Nixouuu, GitHub) : dock liquid glass Windows, <strong>gratuit et annoncé gratuit pour toujours</strong> (« Is it really free? Yes, and it will stay that way », don Ko-fi optionnel), pas de compte, désinstallation = barre des tâches restaurée. Source : README officiel ci-dessus.</li>\n<li>Risques du gratuit : installeur <strong>non signé</strong> → alerte SmartScreen « Windows protected your PC », à passer en « More info / Run anyway » ; chaque version annoncée vérifiée sur VirusTotal (README). Un article tiers (stringers.io, relevé le 2026-12-22) rapporte ~191 000 vues, 15 000 likes, 5 592 enregistrements sur une vidéo TikTok @glassdock du 8 déc. et précise que le code n&#x27;est <strong>pas open source</strong> (dépôt = installeurs/docs/images) — chiffre secondaire, à ne pas afficher comme preuve de vente sans revérification.</li>\n<li>Concurrents payants directs, prix relevés sur leurs pages : <strong>Glassmode 8,99 $ une fois</strong> (Windows 10/11, remboursement 14 jours, 1 PC ; anciennement appelé Glassdock, à ne pas confondre avec GlassDock de MaMITs sur glassdock.in / Microsoft Store — confusion de noms réelle, risque d&#x27;acheter/de recommander le mauvais) ; <strong>GlassShell Pro 5,99 $ sur Gumroad</strong> (Windows 10/11 64-bit, dock + widgets + Dynamic Island). Le comparatif de Glassmode (détails concurrents vérifiés le 8 déc. 2026 selon son site) donne aussi : lumabar 5,99 $ une fois, Seelen UI gratuit/open source, MyDockFinder 4,99 $ (Steam), StartAllBack 4,99 $/PC.</li>\n<li>Packs personnalisation (le format « produit digital » comparable à Windows Stylé) : sur <strong>Etsy</strong>, exemples relevés en recherche entre <strong>4,18 $ et 12,99 $</strong> (icônes/fonds d&#x27;écran/bundles desktop Mac+Windows, téléchargement digital, souvent « no refunds ») — certains relevés datent de plusieurs mois, prix à revérifier avant tout affichage. Sur <strong>Gumroad</strong>, suites Rainmeter liquid glass en paliers (ex. Rainy Night Theme : relevés contradictoires 4,55 $+/7,15 $+/9,10 $+ contre 7/11/14 $ selon la page crawlée — ne pas figer ce prix) et packs ~3 à 12 $ ; SkinPacks complets 4,99–9,99 $ mais avec modification de fichiers système (imageres.dll), avertissements antivirus et « no refund » : modèle à éviter.</li>\n</ul><p><strong>Lecture business</strong> : la demande de lien existe, mais le lien est gratuit et public. Ce qui se vend chez les concurrents, c&#x27;est le résultat complet sans bricolage (dock + menu + widgets + fonds, installation guidée, retour arrière propre). Un pack ~9,99 € est cohérent avec la fourchette observée (apps 5,99–8,99 $, packs Etsy/Gumroad ~4–13 $), à condition de vendre l&#x27;assemblage testé sur ton PC, jamais « le lien Glass Dock ».</p>\n<p><strong>Action</strong> : tester Glass Dock gratuit sur ton PC (retour arrière inclus), capturer ton vrai bureau, et positionner Windows Stylé contre Glassmode 8,99 $ / GlassShell 5,99 $ : ce que ton pack fait de plus, en une phrase prouvée. Ne rien redistribuer dont la licence n&#x27;est pas claire (Glass Dock n&#x27;est pas open source d&#x27;après la source tierce).</p>","score":50,"fullTitle":"Glass Dock / marché liquid glass Windows","imgSrc":"Glass Dock — menus officiels du dépôt GitHub","initials":"ML","tiktok":"https://www.tiktokv.com/share/video/7720114509360188680/","tiktoks":["https://www.tiktokv.com/share/video/7720114509360188680/"],"avisNeyrox":"moyen"},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"Yu_Gen — Mal aimer","verdict":"prouvé","summary":"Dans Musico en entier (3:46), playlist « muse ». Retrouve-la sous ce nom exact pour dire si tu aimes.","img":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/42/e2/55/42e25585-5ca7-a149-b3db-d6b63ce42709/artwork.jpg/600x600bb.jpg","imgAlt":"Yu_Gen — Mal aimer","link":"","body":"<p>État vérifié le 2026-12-27 : déjà dans la bibliothèque Musico en entier, mise dans la playlist « muse » sans doublon.</p>","score":65,"fullTitle":"Yu_Gen — Mal aimer","imgSrc":"Pochette officielle Apple Music (API iTunes)","initials":"YG","tiktok":"https://www.tiktokv.com/share/video/7708721995801840928/","tiktoks":["https://www.tiktokv.com/share/video/7708721995801840928/"],"musico":{"dansMusico":true,"nomExact":"Yu_Gen — Mal aimer","playlistMuse":true,"version":"Entier 3:46","raison":"","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8f/db/ac/8fdbacc9-e67e-eab3-c0ee-2f888bbcc794/mzaf_16393639022199333675.plus.aac.p.m4a"},"avisNeyrox":"","rep":3},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"d4vd — Feel It","verdict":"prouvé","summary":"Dans Musico en extrait 30 s, playlist « muse ». Retrouve-la sous ce nom exact pour dire si tu aimes.","img":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/82/fe/e8/82fee869-1ff3-028b-45ea-39bd00eeae61/25UMGIM01021.rgb.jpg/600x600bb.jpg","imgAlt":"d4vd — Feel It","link":"","body":"<p>Ajoutée le 2026-12-27 via la recherche Apple intégrée de Musico, playlist « muse » vérifiée.</p>","score":65,"fullTitle":"d4vd — Feel It","imgSrc":"Pochette officielle Apple Music (API iTunes)","initials":"D4","tiktok":"https://www.tiktokv.com/share/video/7701035377905257750/","tiktoks":["https://www.tiktokv.com/share/video/7701035377905257750/"],"musico":{"dansMusico":true,"nomExact":"d4vd — Feel It","playlistMuse":true,"version":"Extrait 30 s","raison":"","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/35/ec/8e/35ec8e06-cd50-4c2f-3239-a409ead4b19e/mzaf_8059860852705357692.plus.aac.p.m4a"},"avisNeyrox":""},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"Dia De Fiesta (Super Slowed)","verdict":"prouvé","summary":"Dans Musico en extrait 30 s, version Super Slowed exacte, playlist « muse ».","img":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e3/74/64/e3746487-0ede-0cf4-7b88-3fed254ff77c/cover.jpg/600x600bb.jpg","imgAlt":"Dia De Fiesta (Super Slowed)","link":"","body":"<p>Ajoutée le 2026-12-27, version exacte vérifiée, playlist « muse ».</p>","score":65,"fullTitle":"qaraqshy, !Nxght & ZNVUTY — Dia De Fiesta (Super Slowed)","imgSrc":"Pochette officielle Apple Music (API iTunes)","initials":"DF","tiktok":"https://www.tiktokv.com/share/video/7661286381846678806/","tiktoks":["https://www.tiktokv.com/share/video/7661286381846678806/"],"musico":{"dansMusico":true,"nomExact":"qaraqshy, !Nxght & ZNVUTY — Dia De Fiesta (Super Slowed)","playlistMuse":true,"version":"Extrait 30 s","raison":"","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/13/84/23/13842306-c3de-c0d5-42f7-f83b12c4143b/mzaf_15387885442712729165.plus.aac.p.m4a"},"avisNeyrox":""},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"Kavinsky — Nightcall","verdict":"prouvé","summary":"Kavinsky — Nightcall : dans Musico en extrait 30 s, playlist « muse », sous ce nom exact.","img":"https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/0c/b6/cc/0cb6ccc8-03ca-6448-79c6-dfee1c1d2071/mzi.edclyamv.jpg/600x600bb.jpg","imgAlt":"Kavinsky — Nightcall","link":"","body":"<p>Ajoutée le 2026-12-27 via la recherche Apple intégrée, playlist « muse » vérifiée.</p>","score":65,"fullTitle":"Kavinsky & Lovefoxxx — Nightcall","imgSrc":"Pochette officielle Apple Music (API iTunes)","initials":"KN","tiktok":"https://www.tiktokv.com/share/video/7677988848693021982/","tiktoks":["https://www.tiktokv.com/share/video/7677988848693021982/"],"musico":{"dansMusico":true,"nomExact":"Kavinsky & Lovefoxxx — Nightcall","playlistMuse":true,"version":"Extrait 30 s","raison":"","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a1/71/70/a17170a4-f9ed-2f7b-fac5-3a29c8881d2c/mzaf_2722825689748275144.plus.aac.p.m4a"},"avisNeyrox":""},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"M83 — Midnight City","verdict":"prouvé","summary":"M83 — Midnight City : dans Musico en extrait 30 s, playlist « muse », sous ce nom exact.","img":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/73/c6/ed/73c6edb3-924c-27f0-28f8-1470906d6780/cover.jpg/600x600bb.jpg","imgAlt":"M83 — Midnight City","link":"","body":"<p>Ajoutée le 2026-12-27 via la recherche Apple intégrée, playlist « muse » vérifiée.</p>","score":65,"fullTitle":"M83 — Midnight City","imgSrc":"Pochette officielle Apple Music (API iTunes)","initials":"M83","tiktok":"https://www.tiktokv.com/share/video/7678839105534446870/","tiktoks":["https://www.tiktokv.com/share/video/7678839105534446870/"],"musico":{"dansMusico":true,"nomExact":"M83 — Midnight City","playlistMuse":true,"version":"Extrait 30 s","raison":"","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/74/a2/d3/74a2d361-c6bb-9880-a8d1-d999833d2891/mzaf_15783493292556356203.plus.aac.p.m4a"},"avisNeyrox":""},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"Riovaz — I Feel Fantastic","verdict":"prouvé","summary":"Riovaz — I Feel Fantastic : dans Musico en extrait 30 s, playlist « muse », sous ce nom exact.","img":"https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/37/33/2c/37332c7b-2ee7-ff14-8a86-68426d23a363/22UM1IM09977.rgb.jpg/600x600bb.jpg","imgAlt":"Riovaz — I Feel Fantastic","link":"","body":"<p>Ajoutée le 2026-12-27 via la recherche Apple intégrée, playlist « muse » vérifiée.</p>","score":65,"fullTitle":"Riovaz — I Feel Fantastic","imgSrc":"Pochette officielle Apple Music (API iTunes)","initials":"RI","tiktok":"https://www.tiktokv.com/share/video/7298013637623532843/","tiktoks":["https://www.tiktokv.com/share/video/7298013637623532843/"],"musico":{"dansMusico":true,"nomExact":"Riovaz — I Feel Fantastic","playlistMuse":true,"version":"Extrait 30 s","raison":"","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/13/dd/54/13dd5443-7773-9e10-750c-abd872ca9579/mzaf_14017712667557487870.plus.aac.p.m4a"},"avisNeyrox":""},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"Emile Mosseri — Jacob and the Stone","verdict":"douteux","summary":"Pas encore dans Musico : version Slowed du favori douteuse, ton écoute doit confirmer avant ajout.","img":"https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ff/25/f9/ff25f930-d59e-485d-7c95-59163cb64786/886448880578.jpg/600x600bb.jpg","imgAlt":"Emile Mosseri — Jacob and the Stone","link":"","body":"<p>Original confirmé, version Slowed douteuse. Non ajoutée le 2026-12-27, confirmation d’écoute de Neyrox attendue.</p>","score":45,"fullTitle":"Emile Mosseri — Jacob and the Stone","imgSrc":"Pochette officielle Apple Music (API iTunes)","initials":"EM","tiktok":"https://www.tiktokv.com/share/video/7650876836271918368/","tiktoks":["https://www.tiktokv.com/share/video/7650876836271918368/"],"musico":{"dansMusico":false,"nomExact":"Emile Mosseri — Jacob and the Stone","playlistMuse":false,"version":"Pas ajouté","raison":"Version Slowed douteuse, confirmation d’écoute de Neyrox attendue.","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f8/c4/e1/f8c4e13b-cb09-9f04-44c5-cf5fe454101e/mzaf_4104643127149576305.plus.aac.p.m4a"},"avisNeyrox":""},{"cat":"ia-outils-code","catName":"IA / outils / code","emoji":"🤖","color":"#a78bfa","title":"Creatify + Claude","verdict":"douteux","summary":"Claude écrit, Creatify fabrique tes vidéos sans visage ; gratuit très limité, vrai usage ~99 $/mois.","img":"https://marketing-cdn.creatify.ai/brand/media/v1/creatify-social-icon.webp","imgAlt":"","link":"https://creatify.ai/blog/how-to-run-a-faceless-ai-channel-on-autopilot-with-claude-creatify","body":"<ul><li><strong>Prouvé</strong> : Creatify se connecte à Claude par un lien MCP, Claude cherche/écrit, Creatify rend les shorts verticaux finis (voix, sous-titres, musique).</li><li><strong>Prix</strong> : gratuit 10 crédits/mois (≤2 vidéos, filigrane) ; le MCP exige le plan Pro ~99 $/mois (300 crédits) et un plan Claude payant.</li><li><strong>Action</strong> : tester en gratuit d abord, ne rien payer sans ton accord. Sources : creatify.ai/blog et creatify.ai/review/claude-ai.</li></ul>","score":70,"fullTitle":"Creatify + Claude (n°146)","imgSrc":"icône officielle creatify.ai/brand","initials":"CC","tiktok":"https://www.tiktokv.com/share/video/7715089933991447847/","tiktoks":["https://www.tiktokv.com/share/video/7715089933991447847/"],"avisNeyrox":"","fit":"contain"},{"cat":"personnalisation-windows","catName":"Personnalisation Windows","emoji":"🪟","color":"#38bdf8","title":"OCCT","verdict":"prouvé","summary":"Teste si ton PC est stable, pièce par pièce, gratuit pour toi.","img":"https://www.ocbase.com/images/blog/occt-v18-stability-certificate-revamp.jpg","imgAlt":"","link":"https://www.ocbase.com/download-personal","body":"<ul><li><strong>Prouvé</strong> : OCCT Personal gratuit usage personnel, tests CPU/GPU/RAM/stockage, 1 h max + attente ; Supporter 4,50 €/mois lève les limites. Windows/Linux.</li><li><strong>Douteux</strong> : NASA absente de la page clients officielle ; 70 M de téléchargements = compteur OCBASE, pas 15 M annoncés.</li></ul>","score":68,"fullTitle":"OCCT (n°187)","imgSrc":"visuel officiel ocbase.com","initials":"OC","tiktok":"https://www.tiktokv.com/share/video/7711255273762999584/","tiktoks":["https://www.tiktokv.com/share/video/7711255273762999584/"],"avisNeyrox":""},{"cat":"ia-outils-code","catName":"IA / outils / code","emoji":"🤖","color":"#a78bfa","title":"Jean Philanthrope","verdict":"faux","summary":"Personnage 100 % IA créé pour vendre un memecoin, n achète pas.","img":"https://lh3.googleusercontent.com/RxZsriN7U67qeZlhsOAb4hHWWfNP_uBkG0y4d-oMc50GKEdhmaYRPUtUhCF5F9cpMegDAv-Jq21VIl9m_rft40F7Cf0pyGjbKzk=s250","imgAlt":"","link":"https://knowyourmeme.com/memes/jean-philanthrope-jean-phil","body":"<ul><li><strong>Alerte prouvée</strong> : persona IA française apparue mi-sept. 2026, token $JEANPHIL sur Solana/Pump.fun promu en bio, pic multi-millions puis volatilité extrême, aucune identité réelle vérifiée.</li><li><strong>Action</strong> : ne pas acheter, modèle à ne pas copier.</li></ul>","score":66,"fullTitle":"Jean Philanthrope — alerte memecoin (n°145)","imgSrc":"image officielle du token JEANPHIL","initials":"JP","tiktok":"https://www.tiktokv.com/share/video/7695107473132326166/","tiktoks":["https://www.tiktokv.com/share/video/7695107473132326166/"],"avisNeyrox":"","fit":"contain"},{"cat":"gta6","catName":"GTA 6","emoji":"🎮","color":"#34d399","title":"Faux GTA 6 PC (KytyPS5)","verdict":"faux","summary":"Aucun émulateur ne lance GTA 6 ; les « GTA 6 PC » à télécharger sont des virus.","img":"https://github.com/KytyPS5.png","imgAlt":"Faux GTA 6 PC — pas de photo officielle récupérée","link":"","body":"<ul><li><strong>Alerte prouvée</strong> : KytyPS5 est un vrai émulateur PS5 en progrès, mais il ne lance pas GTA 6 (aucune copie déchiffrée, aucune version PC officielle).</li><li><strong>Danger</strong> : de faux dépôts « GTA 6 PC via KytyPS5 » diffusent un loader Cobalt Strike. Ne rien télécharger de ce type.</li><li>Source : analyse approfondie 27/12 14h, n°216-217.</li></ul>","score":65,"fullTitle":"Faux GTA 6 PC (KytyPS5) (n°216)","imgSrc":"avatar officiel GitHub KytyPS5","initials":"FG","tiktok":"https://www.tiktokv.com/share/video/7709350814057336097/","tiktoks":["https://www.tiktokv.com/share/video/7709350814057336097/"],"avisNeyrox":"","fit":"contain"},{"cat":"personnalisation-windows","catName":"Personnalisation Windows","emoji":"🪟","color":"#38bdf8","title":"TronScript","verdict":"prouvé","summary":"Le grand nettoyage Windows qui répare tout, mais 3-10 h et sauvegarde d'abord.","img":"https://github.com/bmrf.png","imgAlt":"TronScript — pas de photo officielle récupérée","link":"","body":"<ul><li><strong>Prouvé mais lourd</strong> : enchaîne nettoyage, débloat, antivirus et réparations système, en admin, 3 à 10 h.</li><li><strong>Précaution</strong> : sauvegarde complète + redémarrage avant ; réservé à un PC vraiment infecté/dégradé, pas un nettoyeur quotidien.</li><li>Source : analyse approfondie 27/12 14h, n°259.</li></ul>","score":60,"fullTitle":"TronScript (n°259)","imgSrc":"avatar GitHub du mainteneur bmrf/tron (aucun logo officiel)","initials":"TS","tiktok":"https://www.tiktokv.com/share/video/7695873726423911713/","tiktoks":["https://www.tiktokv.com/share/video/7695873726423911713/"],"avisNeyrox":"","fit":"contain"},{"cat":"business-stream","catName":"Business / stream","emoji":"💰","color":"#fbbf24","title":"CapCut swipe","verdict":"prouvé","summary":"Le raccord main-caméra entre deux lieux, méthode complète en 6 étapes.","img":"https://www.capcut.com/favicon.ico","imgAlt":"CapCut swipe — pas de photo officielle récupérée","link":"","body":"<ul><li><strong>Méthode</strong> : filmer horizontal, 3 coups vers caméra + swipe, 2e lieu swipe seul.</li><li><strong>CapCut</strong> : split quand la main couvre l'objectif, effet shake sur les coups, speed curve sur le 2e swipe, zoom keyframes.</li><li>Source : analyse approfondie 27/12 14h, n°257.</li></ul>","score":62,"fullTitle":"CapCut swipe (n°257)","imgSrc":"icône officielle capcut.com","initials":"CS","tiktok":"https://www.tiktokv.com/share/video/7691616674398702880/","tiktoks":["https://www.tiktokv.com/share/video/7691616674398702880/"],"avisNeyrox":"","fit":"contain"},{"cat":"ia-outils-code","catName":"IA / outils / code","emoji":"🤖","color":"#a78bfa","title":"OmniRoute","verdict":"douteux","summary":"Une seule adresse locale qui bascule entre tes IA quand un quota est plein — comptes principaux à ne pas brancher.","img":"https://www.omniroute.online/brand/ci-mark-icon.svg","imgAlt":"OmniRoute — pas de photo officielle récupérée","link":"https://geekus.fr/projets/omniroute-2/","body":"<ul><li><strong>Prouvé avec alertes</strong> : passerelle IA locale MIT, endpoint OpenAI-compatible localhost:20128/v1, routage + bascule auto + suivi quotas, npm install -g omniroute (Node 22/24).</li><li><strong>Douteux</strong> : chiffres de tokens gratuits gonflés ; sans clé, la réponse gratuite peut échouer.</li><li><strong>Risque compte</strong> : ne jamais brancher les comptes principaux Claude/Codex dessus, seulement comptes gratuits/dédiés. Zone grise comme Orca.</li><li>Source : analyse approfondie 27/12 17h, n°297.</li></ul>","score":78,"fullTitle":"OmniRoute (n°297)","imgSrc":"marque officielle omniroute.online","initials":"OR","tiktok":"https://www.tiktokv.com/share/video/7684680101971234081/","tiktoks":["https://www.tiktokv.com/share/video/7684680101971234081/"],"avisNeyrox":"","nouveau":true,"fit":"contain"},{"cat":"personnalisation-windows","catName":"Personnalisation Windows","emoji":"🪟","color":"#38bdf8","title":"Windhawk + Dynamic Island","verdict":"prouvé","summary":"L'île iPhone sur Windows, gratuite, plus menu démarrer et barre des tâches refaits.","img":"https://raw.githubusercontent.com/devcode90/Dynamic-Island-for-Windows/main/previews/desktop.png","imgAlt":"Windhawk — pas de photo officielle récupérée","link":"https://windhawksoftware.com/mods/dynamic-island-for-windows/","body":"<ul><li><strong>Prouvé</strong> : Windhawk gratuit GPL-3.0, mods au code source visible avant install ; mod Dynamic Island for Windows gratuit (MIT).</li><li><strong>Install</strong> : winget install --id RamenSoftware.Windhawk, puis le mod dans le catalogue. Piège : homonyme payant 1,49 $ sur Microsoft Store, autre éditeur.</li><li><strong>Signal</strong> : nommé 3 fois (n°300, 302, 320) + Yasb Reborn. Candidat direct pack Windows Stylé, à tester sur ton PC.</li><li>Source : analyse approfondie 27/12 17h, n°300/302/320.</li></ul>","score":80,"fullTitle":"Windhawk + Dynamic Island (n°300, 302, 320)","imgSrc":"capture officielle du mod Dynamic Island (dépôt devcode90)","initials":"WH","tiktok":"https://www.tiktokv.com/share/video/7664262870015806742/","tiktoks":["https://www.tiktokv.com/share/video/7664262870015806742/","https://www.tiktokv.com/share/video/7670128818929126678/"],"avisNeyrox":"","nouveau":true,"rep":3},{"cat":"ia-outils-code","catName":"IA / outils / code","emoji":"🤖","color":"#a78bfa","title":"Voicebox","verdict":"prouvé","summary":"Cloner une voix et la faire parler, 100 % sur ton PC, gratuit.","img":"https://raw.githubusercontent.com/jamiepine/voicebox/8dc2a5bfe0f783edd53f8a346a22dcad9c1fb793/.github/assets/app-screenshot-1.webp","imgAlt":"Voicebox — pas de photo officielle récupérée","link":"https://docs.voicebox.sh/overview/introduction","body":"<ul><li><strong>Prouvé</strong> : studio vocal open source MIT, local, clonage depuis un fichier court, 23 langues, Windows CUDA, alternative ElevenLabs.</li><li><strong>Déjà chez toi</strong> : Voicebox est installé sur ton PC (observé 26/12) — fiche d'usage, pas une installation à faire.</li><li>Source : analyse approfondie 27/12 17h, n°332.</li></ul>","score":74,"fullTitle":"Voicebox (n°332)","imgSrc":"capture officielle dépôt jamiepine/voicebox","initials":"VB","tiktok":"https://www.tiktokv.com/share/video/7638295074673134880/","tiktoks":["https://www.tiktokv.com/share/video/7638295074673134880/"],"avisNeyrox":"","nouveau":true},{"cat":"musique-musico","catName":"Musique / Musico","emoji":"🎵","color":"#f472b6","title":"Zak Azoury — Sent From Above","verdict":"prouvé","summary":"Nouveau son confirmé (4 favoris), pas encore dans Musico — à ajouter dans « muse ».","img":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e9/26/81/e9268168-b6c5-64fe-41ae-28f21fdb043e/artwork.jpg/600x600bb.jpg","imgAlt":"Zak Azoury — Sent From Above","link":"https://music.apple.com/us/album/sent-from-above/6837604034?i=6837604035","body":"<p>Confirmé le 2026-12-27 : single officiel sorti le 27 nov. 2026, vibe sans info, favoris n°651, 652, 658, 661. <strong>Pas encore dans Musico</strong> : confirmé restant à ajouter = 1. Écoute l'extrait officiel avec le bouton play.</p>","score":70,"fullTitle":"Zak Azoury — Sent From Above (n°651, 652, 658, 661)","imgSrc":"Pochette officielle Apple Music (API iTunes)","initials":"ZA","tiktok":"https://www.tiktokv.com/share/video/7721467983301774622/","tiktoks":["https://www.tiktokv.com/share/video/7721467983301774622/","https://www.tiktokv.com/share/video/7722155724930862350/","https://www.tiktokv.com/share/video/7716248454455889165/","https://www.tiktokv.com/share/video/7723302847302880526/"],"musico":{"dansMusico":false,"nomExact":"Zak Azoury — Sent From Above","playlistMuse":false,"version":"","raison":"Confirmé, ajout Musico en attente du prochain passage","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b9/2d/56/b92d566f-22f8-03f0-a0ec-4778bb215009/mzaf_18420824642666019762.plus.aac.p.m4a"},"avisNeyrox":"","nouveau":true,"rep":4},{"cat":"ia-outils-code","catName":"IA / outils / code","emoji":"🤖","color":"#a78bfa","title":"Colibri","verdict":"prouvé","summary":"Une IA géante sur un PC normal, mais très lente : démo, pas un outil du quotidien.","img":"https://github.com/JustVugg.png","imgAlt":"Colibri — avatar GitHub de l'auteur","link":"https://github.com/JustVugg/colibri","body":"<ul><li><strong>Prouvé</strong> : moteur C open source (JustVugg) qui fait tourner de gros modèles MoE en lisant le disque.</li><li><strong>Limites</strong> : GLM-5.2 744B = 429 Go de disque et 0,05-0,1 tok/s sur laptop ; modèle sain plutôt Qwen 35B / 23 Go.</li><li>Source : nouveaux favoris 27/12, n°626. Commentaires non récupérés.</li></ul>","score":68,"fullTitle":"Colibri (n°626)","imgSrc":"Avatar GitHub officiel JustVugg","initials":"CO","tiktok":"https://www.tiktokv.com/share/video/7721914325035781409/","tiktoks":["https://www.tiktokv.com/share/video/7721914325035781409/"],"avisNeyrox":"","nouveau":true},{"cat":"personnalisation-windows","catName":"Personnalisation Windows","emoji":"🪟","color":"#38bdf8","title":"Yadokari","verdict":"douteux","summary":"Liquid glass Windows 11 annoncé en beta fermée — aucune source officielle trouvée, ne pas installer.","img":"","imgAlt":"Yadokari — photo officielle non récupérée","link":"","body":"<ul><li><strong>Douteux</strong> : beta fermée annoncée dans 2 favoris (n°612, 613), aucune source web officielle trouvée (homonymes seulement).</li><li><strong>Action</strong> : surveiller, ne rien installer ni payer tant qu'aucun site/dépôt officiel n'est prouvé.</li><li>Photo officielle : non récupérée. Commentaires non récupérés.</li></ul>","score":55,"fullTitle":"Yadokari (n°612, 613)","imgSrc":"non récupérée","initials":"YA","tiktok":"https://www.tiktokv.com/share/video/7720398197625081121/","tiktoks":["https://www.tiktokv.com/share/video/7720398197625081121/","https://www.tiktokv.com/share/video/7721331831395650849/"],"avisNeyrox":"","nouveau":true,"rep":2}]};
 let cat='tout';const $=id=>document.getElementById(id);
@@ -350,8 +673,10 @@ function tabFilter(i){const hidden=avisOf(i)==='supprimer'||faitOf(i);
  if(tab==='musique')return i.cat==='musique-musico'&&!hidden;
  return i.cat!=='musique-musico'&&!hidden}
 function setTab(t){if(tab===t){window.scrollTo({top:0,behavior:'smooth'});return}
- saveTabState();tab=t;document.body.dataset.tab=t;restoreTabState(t);render();
- const y=(uiState.tabs[t]&&uiState.tabs[t].y)||0;window.scrollTo(0,y);saveTabState()}
+const ghost=makeTabGhost();
+try{saveTabState();tab=t;document.body.dataset.tab=t;restoreTabState(t);render();
+const y=(uiState.tabs[t]&&uiState.tabs[t].y)||0;window.scrollTo(0,y);saveTabState()}
+finally{playTabFade(ghost)}}
 function updateTabs(){['trier','favoris','musique','infos'].forEach(t=>{const keep=tab;tab=t;
  const n=DATA.items.filter(tabFilter).length;tab=keep;
  const el=$('n-'+t);if(el)el.textContent=n;
@@ -399,10 +724,10 @@ function render(){chips();const q=norm($('q').value.trim()),v=$('verdict').value
 let list=DATA.items.filter(i=>(showHidden?true:tabFilter(i))&&(cat==='tout'||(cat==='favoris'?isFav(i.title):cat==='nouveau'?!!i.nouveau:i.cat===cat))&&(v==='tout'||i.verdict===v)&&(!q||q.split(/\s+/).every(w=>norm(i.title+' '+i.fullTitle+' '+i.summary+' '+i.body+' '+i.catName+' '+i.verdict).includes(w))));
 const s=$('sort').value;const grouped=!q&&cat==='tout'&&v==='tout'&&!showHidden&&(tab==='musique'||tab==='infos');const moyenCount=list.filter(i=>avisOf(i)==='moyen').length;if(grouped&&!showMoyen)list=list.filter(i=>avisOf(i)!=='moyen');const rank=x=>avisOf(x)==='aime'?1:avisOf(x)==='moyen'?2:0;list.sort((a,b)=>s==='score'?(rank(a)-rank(b)||b.score-a.score):s==='title'?a.title.localeCompare(b.title):a.catName.localeCompare(b.catName));
 updateAvisUI();$('count').textContent=(grouped&&!showMoyen?list.length+' cartes + '+moyenCount+' moyen repliées':list.length+' cartes');const groupOf=i=>avisOf(i)==='aime'?'aime':avisOf(i)==='moyen'?'moyen':'trier';const secHead=g=>g==='trier'?`<div class="sec"><h2>⚡ À trier (${list.filter(i=>groupOf(i)==='trier').length})</h2><p>Décide : Je garde, Moyen, ou Je garde pas.</p></div>`:g==='aime'?`<div class="sec"><h2>❤️ Aimés (${list.filter(i=>groupOf(i)==='aime').length})</h2></div>`:`<div class="sec"><h2>😐 Moyen (${moyenCount})</h2><p><button class="chip" onclick="toggleMoyen()">Masquer les moyen</button></p></div>`;
-$('grid').innerHTML=(list.length?list.map((i,idx)=>{const g=groupOf(i);const head=grouped&&(idx===0||g!==groupOf(list[idx-1]))?secHead(g):'';return head+`<article class="card${i.img?'':' no-photo'}">
-<div class="ph">${i.img?`${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener">`:''}<img loading="lazy" decoding="async" class="${i.fit?'fit-contain':''}" src="${esc(i.img)}" alt="${esc(i.title)}" onerror="this.outerHTML='<div class=noimg style=background:linear-gradient(135deg,${i.color}33,#14141d)>${i.initials}<small>photo indisponible</small></div>'">${i.link?'</a>':''}`:`<div class="noimg" style="background:linear-gradient(135deg,${i.color}33,#14141d)">${i.initials}<small>pas de photo récupérable</small></div>`}
+$('grid').innerHTML=(list.length?list.map((i,idx)=>{const g=groupOf(i);const head=grouped&&(idx===0||g!==groupOf(list[idx-1]))?secHead(g):'';return head+`<article class="card${i.img?'':' no-photo'}" data-card="${esc(i.title)}" data-title="${esc(i.title)}">
+<div class="ph">${i.img?`<button type="button" class="ph-open" data-open="${esc(i.title)}" aria-label="Ouvrir le détail de ${esc(i.title)}"><img loading="lazy" decoding="async" class="${i.fit?'fit-contain':''}" src="${esc(i.img)}" alt="${esc(i.title)}" onerror="this.outerHTML='<div class=noimg style=background:linear-gradient(135deg,${i.color}33,#14141d)>${i.initials}<small>photo indisponible</small></div>'"></button>`:`<button type="button" class="ph-open" data-open="${esc(i.title)}" aria-label="Ouvrir le détail de ${esc(i.title)}"><div class="noimg" style="background:linear-gradient(135deg,${i.color}33,#14141d)">${i.initials}<small>pas de photo récupérable</small></div></button>`}
 <button class="favstar ${isFav(i.title)?'on':''}" aria-pressed="${isFav(i.title)}" aria-label="Favori ${esc(i.title)}" onclick="toggleFav('${i.title.replace(/'/g,"\\'")}')">${isFav(i.title)?'⭐':'☆'}</button>${i.rep?`<span class="rep">×${i.rep} favoris</span>`:''}<span class="vbadge v-${i.verdict}">${i.verdict==='prouvé'?'✅ prouvé':i.verdict==='douteux'?'⚠️ douteux':'❌ faux'}</span>${i.img?playOverlay(i):''}</div>
-<div class="card-in"><div class="eyebrow" style="color:${i.color}">${i.nouveau?'🆕 NOUVEAU · ':''}${i.emoji} ${esc(i.catName)}${avisOf(i)?` · <span class="avisTag tag-${avisOf(i)}">${avisOf(i)==='aime'?'❤️ aimé':avisOf(i)==='moyen'?'😐 moyen':'🗑 supprimé'}</span>`:''}</div>
+<div class="card-in"><div class="eyebrow" style="--cat:${i.color}">${i.nouveau?'🆕 NOUVEAU · ':''}${i.emoji} ${esc(i.catName)}${avisOf(i)?` · <span class="avisTag tag-${avisOf(i)}">${avisOf(i)==='aime'?'❤️ aimé':avisOf(i)==='moyen'?'😐 moyen':'🗑 supprimé'}</span>`:''}</div>
 <h3>${esc(i.title)}</h3><p class="sum" title="${esc(i.summary)}">${esc(i.summary)}</p>${musicoBox(i)}<div class="tt-row">${(i.tiktoks&&i.tiktoks.length?i.tiktoks:(i.tiktok?[i.tiktok]:[])).map((u,n,a)=>`<a class="tt" href="${esc(u)}" target="_blank" rel="noopener">▶ TikTok${a.length>1?' '+(n+1)+'/'+a.length:''}</a>`).join('')}</div>
 ${avisButtons(i)}<details><summary>Plus d'info</summary><div class="body"><p><strong>${esc(i.fullTitle)}</strong><br>${esc(i.summary)}</p>${i.body}<p class="src">Photo : ${esc(i.imgSrc||'visuel officiel')}</p></div></details>
 </div></article>`}).join(''):'<div class="empty">'+(tab==='favoris'?'⭐ Aucun favori pour l\'instant. Touche l\'étoile sur une photo, ou ❤️ J\'aime.':tab==='trier'?'✅ Tout est trié, rien en attente.':'Rien trouvé. Enlève un filtre.')+'</div>')+(grouped&&!showMoyen&&moyenCount?`<div class="sec"><h2>😐 Moyen (${moyenCount}) — replié</h2><p>Peu utile ou répété, regroupé ici pour ne pas encombrer.</p><p><button class="chip" onclick="toggleMoyen()">Voir les ${moyenCount} moyen</button></p></div>`:'');
@@ -419,7 +744,7 @@ const undo=triageLast?`<div class="tsmall"><button onclick="triageUndo()">↩ An
 if(!rest.length){el.innerHTML=(triageSkip.size?'<p>↩ '+triageSkip.size+' carte(s) passée(s), pas encore tranchée(s).</p><p><button class="chip" onclick="triageRevoir()">Les revoir</button></p>':'<p>✅ Pile terminée : tout est trié.</p>')+undo;return}
 const i=rest[0];const t=i.title.replace(/'/g,"\\'");
 el.innerHTML=`<div class="tcard">${i.img?`<img src="${esc(i.img)}" alt="${esc(i.title)}">`:`<div class="noimg tnoimg" style="background:linear-gradient(135deg,${i.color}33,#14141d)">${i.initials}<small>pas de photo officielle récupérée</small></div>`}<div class="tin">
-<div class="eyebrow" style="color:${i.color}">${i.nouveau?'🆕 NOUVEAU · ':''}${i.emoji} ${esc(i.catName)} · ${i.verdict==='prouvé'?'✅ prouvé':i.verdict==='douteux'?'⚠️ douteux':'❌ faux'}${i.rep?' · ×'+i.rep+' favoris regroupés':''} · reste ${rest.length}/${total} à trier</div>
+<div class="eyebrow" style="--cat:${i.color}">${i.nouveau?'🆕 NOUVEAU · ':''}${i.emoji} ${esc(i.catName)} · ${i.verdict==='prouvé'?'✅ prouvé':i.verdict==='douteux'?'⚠️ douteux':'❌ faux'}${i.rep?' · ×'+i.rep+' favoris regroupés':''} · reste ${rest.length}/${total} à trier</div>
 <h3>${esc(i.title)}</h3><p class="sum">${esc(i.summary)}</p>${musicoBox(i,'triage')}
 ${i.tiktok?`<a class="tt" href="${esc(i.tiktok)}" target="_blank" rel="noopener">▶ Voir le TikTok</a>`:''}
 <div class="tbig"><button class="keep" onclick="triageVote('${t}','aime')">❤️ Je garde</button><button class="drop" onclick="triageVote('${t}','supprimer')">🗑 Je garde pas</button></div>
@@ -430,25 +755,12 @@ ${undo}
 /* pile plein ecran swipe : reutilise triageNext/triageVote/setAvis, aucun vote sans geste ou bouton */
 let swipeOn=false,swipeBusy=false,swipeTotal=0,swipeDone=0,swipeLast=null,swipeDetails=false,sessionLimit=10;
 const swipeStats={aime:0,moyen:0,supprimer:0,fait:0,pass:0};
-function openSwipe(limit){if(chain.on)chainStop();swipeOn=true;swipeBusy=false;swipeDetails=false;
+function openSwipe(limit){gesteKillAllGhosts();gesteDrag=null;if(chain.on)chainStop();swipeOn=true;swipeBusy=false;swipeDetails=false;
  sessionLimit=(limit===Infinity)?Infinity:(limit||10);
  swipeTotal=Math.min(sessionLimit,triageNext().length);swipeDone=0;swipeLast=null;
  Object.keys(swipeStats).forEach(k=>swipeStats[k]=0);
  document.body.style.overflow='hidden';$('swipe').classList.add('open');renderSwipe()}
-function closeSwipe(){swipeOn=false;document.body.style.overflow='';$('swipe').classList.remove('open');$('swipe').innerHTML='';render()}
-function swipeVote(v){if(!swipeOn||swipeBusy)return;const q=triageNext();if(!q.length)return;
- const t=q[0].title;swipeBusy=true;swipeDetails=false;
- const card=document.querySelector('.sw-card');
- const dx=v==='aime'?120:v==='supprimer'?-120:0,dy=v==='moyen'?-120:v==='fait'?120:0;
- if(card){card.style.transition='transform .2s ease-out,opacity .2s';card.style.transform=`translate(${dx}%,${dy}%) rotate(${dx/10}deg)`;card.style.opacity='0'}
- setTimeout(()=>{swipeLast={t:t,v:v};swipeStats[v]++;swipeDone++;swipeBusy=false;
-  if(v==='pass')triagePass(t);else triageVote(t,v);
-  if(swipeOn)renderSwipe()},card?200:0)}
-function swipeUndo(){if(!swipeLast||swipeBusy)return;const l=swipeLast;swipeLast=null;
- swipeStats[l.v]=Math.max(0,swipeStats[l.v]-1);swipeDone=Math.max(0,swipeDone-1);swipeDetails=false;
- if(l.v==='pass'){triageSkip.delete(l.t);localStorage.setItem('triage-skip-v1',JSON.stringify([...triageSkip]));render()}
- else setAvis(l.t,l.v);
- if(swipeOn)renderSwipe()}
+function closeSwipe(){gesteKillAllGhosts();gesteDrag=null;swipeOn=false;document.body.style.overflow='';$('swipe').classList.remove('open');$('swipe').innerHTML='';render()}
 function swipeFav(t){toggleFav(t);if(swipeOn)renderSwipe()}
 function renderSwipe(){const btn=$('swipeBtn');const q=triageNext();
  if(btn)btn.textContent=q.length?`⚡ Trier ${Math.min(10,q.length)} cartes — session courte (reste ${q.length})`:(triageSkip.size?`🃏 ${triageSkip.size} passée${triageSkip.size>1?'s':''} à revoir`:'✅ Tout est trié');
@@ -456,15 +768,15 @@ function renderSwipe(){const btn=$('swipeBtn');const q=triageNext();
  const head=`<div class="sw-top"><button class="sw-x" onclick="closeSwipe()" aria-label="Fermer la pile">✕</button><div class="sw-prog"><div class="sw-prog-t">${swipeTotal?Math.min(swipeDone+ (q.length?1:0),swipeTotal)+' / '+swipeTotal+' · reste '+q.length:'Pile'}${swipeLast?' · ↩ annuler possible':''}</div><div class="sw-bar"><i style="width:${swipeTotal?Math.round(swipeDone/swipeTotal*100):100}%"></i></div></div></div>`;
  if(!q.length){el.innerHTML=head+`<div class="sw-end"><h3>✅ Pile vide</h3><p>❤️ ${swipeStats.aime} gardées · 😐 ${swipeStats.moyen} moyen · 🗑 ${swipeStats.supprimer} supprimées · ✅ ${swipeStats.fait} faites · ⏭ ${swipeStats.pass} passées.<br>Votes envoyés automatiquement.</p>${triageSkip.size?`<button onclick="triageRevoir();swipeTotal=triageNext().length;swipeDone=0;renderSwipe()">↩ Revoir les ${triageSkip.size} passées</button>`:''}${swipeLast?`<button class="ghost" onclick="swipeUndo()">↩ Annuler le dernier (${esc(swipeLast.t)})</button>`:''}<button onclick="closeSwipe();setTab('favoris')">⭐ Voir mes favoris</button><button class="ghost" onclick="closeSwipe()">Retour à la grille</button></div>`;return}
  if(swipeDone>=sessionLimit&&q.length){el.innerHTML=head+`<div class="sw-end"><h3>✅ Session de ${swipeDone} terminée</h3><p>❤️ ${swipeStats.aime} gardées · 😐 ${swipeStats.moyen} moyen · 🗑 ${swipeStats.supprimer} supprimées · ✅ ${swipeStats.fait} faites · ⏭ ${swipeStats.pass} passées.<br>Il reste ${q.length} carte${q.length>1?'s':''} à trier. Votes envoyés automatiquement.</p><button onclick="openSwipe(10)">⚡ Continuer — ${Math.min(10,q.length)} de plus</button>${swipeLast?`<button class="ghost" onclick="swipeUndo()">↩ Annuler le dernier (${esc(swipeLast.t)})</button>`:''}<button class="ghost" onclick="closeSwipe()">Retour aux cartes</button></div>`;return}
- const i=q[0],nx=q[1],t=i.title.replace(/'/g,"\\'");
+ const i=q[0],nx=q[1],nx2=q[2],t=i.title.replace(/'/g,"\\'");
  const tt=(i.tiktoks&&i.tiktoks.length?i.tiktoks:(i.tiktok?[i.tiktok]:[]));
- el.innerHTML=head+`<div class="sw-stage">${nx?`<div class="sw-next">${nx.img?`<img loading="lazy" decoding="async" src="${esc(nx.img)}" alt="">`:''}</div>`:''}
+ el.innerHTML=head+`<div class="sw-stage">${nx2?`<div class="sw-next2">${nx2.img?`<img decoding="async" src="${esc(nx2.img)}" alt="">`:''}</div>`:''}${nx?`<div class="sw-next">${nx.img?`<img loading="lazy" decoding="async" src="${esc(nx.img)}" alt="">`:''}</div>`:''}
  <article class="sw-card" id="swCard">
   <div class="sw-ph">${i.img?`<img decoding="async" class="${i.fit?'fit-contain':''}" src="${esc(i.img)}" alt="${esc(i.title)}" draggable="false">`:`<div class="noimg" style="height:100%">${i.initials}</div>`}
   <span class="sw-label keep" id="swLK">❤️ JE GARDE</span><span class="sw-label drop" id="swLD">🗑 SUPPRIMER</span><span class="sw-label mid" id="swLM">😐 MOYEN</span>
   <button class="favstar ${isFav(i.title)?'on':''}" aria-label="Favori" onclick="swipeFav('${t}')">${isFav(i.title)?'⭐':'☆'}</button>
   ${i.rep?`<span class="rep">×${i.rep} favoris</span>`:''}<span class="vbadge v-${i.verdict}">${i.verdict==='prouvé'?'✅ prouvé':i.verdict==='douteux'?'⚠️ douteux':'❌ faux'}</span>${playOverlay(i)}</div>
-  <div class="sw-in"><div class="eyebrow" style="color:${i.color}">${i.nouveau?'🆕 NOUVEAU · ':''}${i.emoji} ${esc(i.catName)}${i.musico?' · '+(i.musico.dansMusico?'🎵 dans Musico':'🎵 pas encore dans Musico'):''}</div>
+  <div class="sw-in"><div class="eyebrow" style="--cat:${i.color}">${i.nouveau?'🆕 NOUVEAU · ':''}${i.emoji} ${esc(i.catName)}${i.musico?' · '+(i.musico.dansMusico?'🎵 dans Musico':'🎵 pas encore dans Musico'):''}</div>
   <h3>${esc(i.title)}</h3><p class="sw-sum">${esc(i.summary)}</p>
   <div class="sw-links">${tt.map((u,n,a)=>`<a href="${esc(u)}" target="_blank" rel="noopener">▶ TikTok${a.length>1?' '+(n+1)+'/'+a.length:''}</a>`).join('')}${i.musico?`<a href="https://musico-3us.pages.dev/" target="_blank" rel="noopener">🎵 Musico</a>`:''}<button onclick="swipeDetails=!swipeDetails;renderSwipe()">${swipeDetails?'Masquer':'Détails'}</button></div>
   ${swipeDetails?`<div class="sw-details"><p><strong>${esc(i.fullTitle)}</strong></p>${i.body}<p class="src">Photo : ${esc(i.imgSrc||'visuel officiel')}</p></div>`:''}
@@ -473,29 +785,450 @@ function renderSwipe(){const btn=$('swipeBtn');const q=triageNext();
  <div class="sw-sub"><button onclick="swipeVote('pass')">⏭ Passer</button>${swipeLast?`<button onclick="swipeUndo()">↩ Annuler (${esc(swipeLast.t)})</button>`:''}</div>
  <p style="text-align:center;color:#8b8b9e;font-size:12px;margin:8px 0 0">Swipe → garder · ← supprimer · ↑ moyen · ou les boutons</p>`;
  bindSwipe();syncPlayer()}
-function bindSwipe(){const card=$('swCard');if(!card)return;let sx=0,sy=0,dx=0,dy=0,drag=false;
- card.addEventListener('pointerdown',e=>{if(swipeBusy||e.target.closest('a,button,[data-play],[data-seek]'))return;
-  if(e.clientX<24||e.clientX>innerWidth-24)return;
-  drag=true;sx=e.clientX;sy=e.clientY;dx=0;dy=0;card.setPointerCapture(e.pointerId);card.style.transition='none'});
- card.addEventListener('pointermove',e=>{if(!drag)return;dx=e.clientX-sx;dy=e.clientY-sy;
-  card.style.transform=`translate(${dx}px,${dy}px) rotate(${Math.max(-8,Math.min(8,dx/14))}deg)`;
-  const k=$('swLK'),d=$('swLD'),m=$('swLM');
-  if(k)k.style.opacity=dx>20?Math.min(1,dx/96):0;
-  if(d)d.style.opacity=dx<-20?Math.min(1,-dx/96):0;
-  if(m)m.style.opacity=(dy<-20&&Math.abs(dy)>Math.abs(dx))?Math.min(1,-dy/80):0});
- const end=()=>{if(!drag)return;drag=false;
-  if(dx>96)swipeVote('aime');else if(dx<-96)swipeVote('supprimer');
-  else if(dy<-80&&Math.abs(dy)>Math.abs(dx))swipeVote('moyen');
-  else{card.style.transition='transform .25s cubic-bezier(.2,1.4,.4,1)';card.style.transform='';
-   ['swLK','swLD','swLM'].forEach(id=>{const n=$(id);if(n)n.style.opacity=0})}};
- card.addEventListener('pointerup',end);card.addEventListener('pointercancel',end)}
+/* ===== TOUR4 B : swipe physique interruptible, pile heros + session =====
+   Vote synchrone au relache via triageVote/setAvis/voteGrid existants.
+   La carte votee devient un fantome detaché avant le re-render : la suivante
+   est interactive immediatement, rien n'attend l'animation. */
+const GESTE={slop:10,ratio:1.4,edge:20,proj:.19,throwback:700,flickMin:28,thrY:92,slope:.65,impulse:980,maxGhost:3,ghostMs:420};
+const gesteRM=matchMedia('(prefers-reduced-motion: reduce)');
+const gesteGhosts=[];let gesteDrag=null;
+const gClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const GESTE_DIR={aime:[1,0],supprimer:[-1,0],moyen:[0,-1],fait:[0,1],pass:[1,.25]};
+const GESTE_COL={aime:'#4ade80',supprimer:'#f87171',moyen:'#fbbf24',fait:'#38bdf8'};
+const GESTE_IMP={aime:{vx:980,vy:0},supprimer:{vx:-980,vy:0},moyen:{vx:0,vy:-980},fait:{vx:0,vy:980},pass:{vx:980,vy:240}};
+/* Son : hook pour le build son (window.gesteSonHook), jamais pendant un extrait. */
+function gesteSon(ev){try{if(player.title&&!player.audio.paused)return;if(window.gesteSonHook)window.gesteSonHook(ev)}catch(e){}}
+/* Etat presse immediat des boutons de vote, sans capture : glisser hors annule (click natif). */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.sw-actions button,.sw-sub button,[data-geste-vote],.avis button,.tbig button,.tsmall button');if(b)b.classList.add('geste-press')},true);
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>document.querySelectorAll('.geste-press').forEach(b=>b.classList.remove('geste-press')),true));
+
+function gesteThrX(card){return gClamp(.28*(card.offsetWidth||320),84,120)}
+function gesteCran(d,thr){const a=Math.abs(d);return Math.sign(d)*(a<=thr?a:thr+(a-thr)*GESTE.slope)}
+function gesteRubber(d,dim){return d<=0?d:(d*dim*.55)/(dim+.55*d)}
+function gesteApply(card){const s=card._g;card.style.transform='translate3d('+s.x+'px,'+s.y+'px,0) rotate('+s.rot+'deg)'}
+function gesteEnsureGlow(stage){if(!stage)return null;let g=stage.querySelector(':scope > .geste-glow');if(!g){g=document.createElement('div');g.className='geste-glow';stage.appendChild(g)}return g}
+/* Labels armes + cran + glow + montee de la carte suivante, fonction de p projete. */
+function gestePaint(card,cfg){
+  const s=card._g;if(s.ghost)return;
+  let dir=null,p=0;const thrX=gesteThrX(card);
+  if(s.axis==='x'||(!s.axis&&Math.abs(s.rawX)>=Math.abs(s.rawY))){
+    const proj=s.rawX+(s.mode==='drag'?s.vx*GESTE.proj:0);
+    dir=proj>=0?'aime':'supprimer';p=Math.abs(proj)/thrX;
+  }else if(s.rawY<0){
+    const proj=s.rawY+(s.mode==='drag'?s.vy*GESTE.proj:0);
+    dir='moyen';p=-proj/GESTE.thrY;
+  }
+  s.p=p;s.dir=dir;
+  const base={aime:'rotate(-8deg)',supprimer:'rotate(8deg)',moyen:'translateX(-50%)'};
+  ['aime','supprimer','moyen'].forEach(v=>{
+    const el=cfg.labels&&cfg.labels[v];if(!el)return;
+    el.style.opacity=(v===dir)?gClamp((p-.25)/.75,0,1):0;
+    if(v!==dir||p<.88)s.armed[v]=false;
+    if(v===dir&&p>=1&&!s.armed[v]){
+      s.armed[v]=true;gesteSon('arm');if(navigator.vibrate)navigator.vibrate(8);
+      if(el.animate&&!gesteRM.matches)el.animate(
+        [{transform:base[v]+' scale(1)'},{transform:base[v]+' scale(1.18)',offset:.45},{transform:base[v]+' scale(1.08)'}],
+        {duration:180,easing:'ease-out'});
+    }
+  });
+  const glow=cfg.glow||gesteEnsureGlow(cfg.stage);
+  if(glow){cfg.glow=glow;glow.style.setProperty('--geste-glow',GESTE_COL[dir]||'#fff');glow.style.opacity=dir?.35*Math.min(p,1):0}
+  const q=Math.min(p,1);
+  if(cfg.next){cfg.next.style.transform='scale('+(.94+.06*q)+') translateY('+(14*(1-q))+'px)';cfg.next.style.opacity=.65+.35*q}
+  if(cfg.next2){cfg.next2.style.transform='scale('+(.90+.02*q)+')';cfg.next2.style.opacity=.45+.2*q}
+}
+/* Spring semi-implicite sous-pas 240 Hz : retour k340/c27, sortie k220/c26, rotation k300/c21. */
+function gesteSpring(card,cfg,opt){
+  const s=card._g;if(s.raf)cancelAnimationFrame(s.raf);
+  if(gesteRM.matches){s.x=opt.tx;s.y=opt.ty;s.rot=opt.trot;gesteApply(card);if(opt.onDone)opt.onDone();return}
+  let last=performance.now(),slow=0;
+  const step=now=>{
+    const rawDt=(now-last)/1000;last=now;
+    if(rawDt>.021){if(++slow>18&&cfg.stage)cfg.stage.classList.add('geste-lite')}else slow=Math.max(0,slow-1);
+    const dt=Math.min(.032,rawDt),n=Math.max(1,Math.ceil(dt/(1/240))),h=dt/n;
+    for(let i=0;i<n;i++){
+      s.vx+=(opt.k*(opt.tx-s.x)-opt.c*s.vx)*h;s.x+=s.vx*h;
+      s.vy+=(opt.k*(opt.ty-s.y)-opt.c*s.vy)*h;s.y+=s.vy*h;
+      s.vr+=(opt.kr*(opt.trot-s.rot)-opt.cr*s.vr)*h;s.rot+=s.vr*h;
+    }
+    gesteApply(card);
+    if(s.ghost)card.style.opacity=gClamp(1.15-Math.max(Math.abs(s.x)/(innerWidth*.6),Math.abs(s.y)/(innerHeight*.6)),0,1);
+    else gestePaint(card,cfg);
+    const done=opt.exit
+      ?(opt.axis==='x'?Math.abs(s.x)>innerWidth/2+card.offsetWidth/2+40:Math.abs(s.y)>innerHeight/2+card.offsetHeight/2+40)
+      :(Math.abs(s.x-opt.tx)<.6&&Math.abs(s.y-opt.ty)<.6&&Math.abs(s.vx)<12&&Math.abs(s.vy)<12);
+    if(done){s.raf=0;if(!opt.exit){s.x=opt.tx;s.y=opt.ty;s.rot=opt.trot;s.rawX=opt.tx;s.rawY=opt.ty;gesteApply(card);gestePaint(card,cfg)}if(opt.onDone)opt.onDone()}
+    else s.raf=requestAnimationFrame(step);
+  };
+  s.raf=requestAnimationFrame(step);
+}
+function gesteReturn(card,cfg,vScale){
+  const s=card._g;s.mode='return';s.vx*=(vScale==null?1:vScale);s.vy*=(vScale==null?1:vScale);
+  gesteSpring(card,cfg,{tx:0,ty:0,trot:0,k:340,c:27,kr:300,cr:21,onDone:()=>{s.mode='idle';s.axis=null}});
+}
+function gesteKillGhost(card){
+  const i=gesteGhosts.indexOf(card);if(i>=0)gesteGhosts.splice(i,1);
+  if(card._g&&card._g.raf)cancelAnimationFrame(card._g.raf);
+  card.remove();
+}
+function gesteKillAllGhosts(){gesteGhosts.slice().forEach(gesteKillGhost)}
+function gesteCaptureRect(card){const s=card._g,r=card.getBoundingClientRect();
+  card._rect={left:r.left-s.x,top:r.top-s.y,width:card.offsetWidth,height:card.offsetHeight}}
+function gesteMakeFixed(card){const r=card._rect;if(!r)return;
+  card.style.position='fixed';card.style.left=r.left+'px';card.style.top=r.top+'px';
+  card.style.width=r.width+'px';card.style.height=r.height+'px';card.style.margin='0';card.style.zIndex='80';
+  document.body.appendChild(card)}
+/* Sortie : position, velocite et rotation heritees du doigt ou de l'impulsion bouton. */
+function gesteFlyGhost(card,cfg,v,imp){
+  const s=card._g;s.ghost=true;s.mode='exit';
+  card.classList.add('geste-ghost');card.setAttribute('aria-hidden','true');
+  gesteGhosts.push(card);
+  while(gesteGhosts.length>GESTE.maxGhost)gesteKillGhost(gesteGhosts[0]);
+  const dir=GESTE_DIR[v]||[1,0];
+  s.vx=imp.vx;s.vy=imp.vy;
+  if(dir[0]&&s.vx*dir[0]<460)s.vx=dir[0]*460;
+  if(dir[1]&&!dir[0]&&s.vy*dir[1]<460)s.vy=dir[1]*460;
+  gesteSon(v);
+  if(gesteRM.matches){gesteKillGhost(card);return}
+  gesteSpring(card,cfg,{tx:dir[0]*(innerWidth/2+(card.offsetWidth||320)/2+80),
+    ty:dir[1]*(innerHeight/2+(card.offsetHeight||480)/2+80),
+    trot:dir[0]?dir[0]*11:s.rot,k:220,c:26,kr:300,cr:21,exit:true,axis:dir[0]?'x':'y',
+    onDone:()=>gesteKillGhost(card)});
+  setTimeout(()=>gesteKillGhost(card),GESTE.ghostMs);
+}
+function gesteReverseGhost(card){
+  const s=card._g;s.mode='return';gesteSon('annuler');
+  gesteSpring(card,card._cfg,{tx:0,ty:0,trot:0,k:340,c:27,kr:300,cr:21,onDone:()=>gesteKillGhost(card)});
+  setTimeout(()=>gesteKillGhost(card),520);
+}
+
+/* Arbitrage integration : les fantomes survivent aux re-renders (rafale). */
+function gesteDetachGhosts(){gesteGhosts.forEach(g=>{if(g.isConnected)g.remove()})}
+function gesteReattachGhosts(stage){gesteGhosts.forEach(g=>{if(!g.isConnected){if(stage)stage.appendChild(g);else gesteMakeFixed(g)}})}
+function gesteUndoGhostByTitle(title){
+  const ghost=gesteGhosts.find(c=>c.dataset.title===title);
+  if(ghost){ghost.remove();gesteMakeFixed(ghost);gesteReverseGhost(ghost)}
+  else gesteSon('annuler');
+}
+/* Velocite : regression ponderee 110 ms, decroissance si tenue immobile, clamp +-2600. */
+function gesteVelocity(samples,now){
+  const pts=samples.filter(p=>now-p.t<=110);
+  if(pts.length<2)return{vx:0,vy:0};
+  let sw=0,st=0,sx=0,sy=0;
+  pts.forEach(p=>{const w=Math.exp(-(now-p.t)/60);sw+=w;st+=w*p.t;sx+=w*p.x;sy+=w*p.y});
+  const mt=st/sw,mx=sx/sw,my=sy/sw;let den=0,nx=0,ny=0;
+  pts.forEach(p=>{const w=Math.exp(-(now-p.t)/60),dt=(p.t-mt)/1000;den+=w*dt*dt;nx+=w*dt*(p.x-mx);ny+=w*dt*(p.y-my)});
+  if(!den)return{vx:0,vy:0};
+  let vx=nx/den,vy=ny/den;
+  const age=now-pts[pts.length-1].t;
+  if(age>40){const f=Math.exp(-age/60);vx*=f;vy*=f}
+  return{vx:gClamp(vx,-2600,2600),vy:gClamp(vy,-2600,2600)};
+}
+/* Decision projetee : flick court vote, throw-back franc annule, bas = rien. */
+function gesteDecision(card,d,vx,vy){
+  if(d.axis==='x'){
+    if(Math.abs(d.rawX)<GESTE.flickMin)return null;
+    if(vx*Math.sign(d.rawX)<-GESTE.throwback)return null;
+    const proj=d.rawX+vx*GESTE.proj,thr=gesteThrX(card);
+    if(proj>=thr)return 'aime';
+    if(proj<=-thr)return 'supprimer';
+  }
+  if(d.axis==='y'&&d.rawY<=-GESTE.flickMin){
+    if(vy>GESTE.throwback)return null;
+    if(d.rawY+vy*GESTE.proj<=-GESTE.thrY)return 'moyen';
+  }
+  return null;
+}
+function gesteAttach(card,cfg){
+  if(!card||card._gesteBound)return;
+  card._gesteBound=true;card._cfg=cfg;
+  card._g={x:0,y:0,rot:0,vx:0,vy:0,vr:0,rawX:0,rawY:0,axis:null,mode:'idle',raf:0,ghost:false,armed:{},p:0,dir:null};
+  gesteEnsureGlow(cfg.stage);
+  let d=null;
+  card.addEventListener('pointerdown',e=>{
+    if(gesteDrag||e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0))return;
+    if(e.clientX<GESTE.edge)return; /* bord gauche = retour iOS, jamais vole */
+    if(e.target.closest('button,[data-play],[data-seek],input,select,textarea,summary'))return;
+    const s=card._g;
+    if(s.raf)cancelAnimationFrame(s.raf); /* rattraper la carte en plein retour, sans saut */
+    const r=card.getBoundingClientRect();
+    const grabY=gClamp(e.clientY-r.top,0,r.height||1);
+    card.style.transformOrigin=gClamp(e.clientX-r.left,0,r.width||1)+'px '+grabY+'px';
+    s.mode='drag';s.axis=Math.abs(s.rawX)>GESTE.slop?'x':(s.rawY<-GESTE.slop?'y':null);
+    d={id:e.pointerId,sx:e.clientX,sy:e.clientY,baseX:s.x,baseY:s.y,baseRawX:s.rawX,baseRawY:s.rawY,
+       rawX:s.rawX,rawY:s.rawY,axis:s.axis,captured:false,travel:0,
+       grabFactor:1.15-.45*(grabY/(r.height||1)),prevRot:s.rot,prevT:e.timeStamp,
+       samples:[{t:e.timeStamp,x:e.clientX,y:e.clientY}]};
+    gesteDrag=d;card.classList.add('geste-grab');gestePaint(card,cfg);
+  });
+  card.addEventListener('pointermove',e=>{
+    if(!d||e.pointerId!==d.id)return;
+    const s=card._g;
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    evs.forEach(ev=>d.samples.push({t:ev.timeStamp,x:ev.clientX,y:ev.clientY}));
+    if(d.samples.length>40)d.samples.splice(0,d.samples.length-40);
+    const dx=e.clientX-d.sx,dy=e.clientY-d.sy;
+    d.travel=Math.max(d.travel,Math.hypot(dx,dy));
+    if(!d.axis){
+      const ax=Math.abs(dx),ay=Math.abs(dy);
+      if(Math.max(ax,ay)<GESTE.slop)return;
+      if(ax>=ay*GESTE.ratio)d.axis='x';
+      else if(ay>=ax*GESTE.ratio)d.axis='y';
+      else if(Math.max(ax,ay)>=24)d.axis=ax>=ay?'x':'y';
+      else return;
+      s.axis=d.axis;
+    }
+    if(!d.captured){d.captured=true;try{card.setPointerCapture(d.id)}catch(err){}}
+    d.rawX=d.baseRawX+dx;d.rawY=d.baseRawY+dy;s.rawX=d.rawX;s.rawY=d.rawY;
+    const v=gesteVelocity(d.samples,e.timeStamp);s.vx=v.vx;s.vy=v.vy;
+    if(d.axis==='x'){s.x=gesteCran(d.rawX,gesteThrX(card));s.y=d.baseY+dy*.25}
+    else{s.y=d.rawY>0?gesteRubber(d.rawY,card.offsetHeight||480):gesteCran(d.rawY,GESTE.thrY);s.x=d.baseX+dx*.25}
+    const rot=gClamp(s.x/(card.offsetWidth||320),-1,1)*13*d.grabFactor;
+    const dt=Math.max(1,e.timeStamp-d.prevT)/1000;
+    s.vr=(rot-d.prevRot)/dt;d.prevRot=rot;d.prevT=e.timeStamp;s.rot=rot;
+    gesteApply(card);gestePaint(card,cfg);
+  });
+  const end=(e,cancelled)=>{
+    if(!d||e.pointerId!==d.id)return;
+    const s=card._g,dd=d;d=null;gesteDrag=null;
+    card.classList.remove('geste-grab');
+    if(dd.travel>12)card._suppressClick=true;
+    const v=gesteVelocity(dd.samples,e.timeStamp);
+    s.vx=v.vx;s.vy=v.vy;
+    const vote=cancelled?null:gesteDecision(card,dd,v.vx,v.vy);
+    if(vote)cfg.onCommit(vote,{vx:v.vx,vy:v.vy});
+    else gesteReturn(card,cfg,cancelled?.3:1); /* pointercancel : retour, jamais de vote */
+  };
+  card.addEventListener('pointerup',e=>end(e,false));
+  card.addEventListener('pointercancel',e=>end(e,true));
+  card.addEventListener('click',e=>{
+    if(card._suppressClick){card._suppressClick=false;e.preventDefault();e.stopPropagation()}
+  },true);
+}
+
+/* --- Adaptateur session swipe (remplace swipeVote/swipeUndo L439-451) --- */
+function swipeVote(v){ /* boutons + clavier : meme physique, impulsion 980 px/s */
+  if(!swipeOn||gesteDrag||!GESTE_IMP[v])return;
+  const card=$('swCard');if(card)swipeCommit(v,GESTE_IMP[v],card);
+}
+function swipeCommit(v,imp,card){
+  const q=triageNext();if(!q.length)return;
+  const t=q[0].title,cfg=card._cfg||swipeCfg(card);
+  card.dataset.title=t;gesteCaptureRect(card);
+  if(card._g&&card._g.raf)cancelAnimationFrame(card._g.raf);
+  card.remove();gesteDetachGhosts(); /* detacher AVANT le re-render declenche par setAvis */
+  swipeLast={t:t,v:v};swipeStats[v]++;swipeDone++;swipeDetails=false;
+  if(v==='pass'){triagePass(t);if(swipeOn)renderSwipe()}
+  else triageVote(t,v); /* synchrone : setAvis = save + file auto + render + flush */
+  const stage=document.querySelector('.sw-stage');
+  gesteReattachGhosts(stage);
+  if(stage)stage.appendChild(card);else gesteMakeFixed(card);
+  gesteFlyGhost(card,cfg,v,imp);
+}
+function swipeUndo(){
+  if(!swipeLast||gesteDrag)return;
+  const l=swipeLast;swipeLast=null;
+  swipeStats[l.v]=Math.max(0,swipeStats[l.v]-1);
+  swipeDone=Math.max(0,swipeDone-1);swipeDetails=false;
+  const ghost=gesteGhosts.find(c=>c.dataset.title===l.t);
+  if(ghost)ghost.remove(); /* survivre au re-render, puis revoler en arriere */
+  if(l.v==='pass'){triageSkip.delete(l.t);localStorage.setItem('triage-skip-v1',JSON.stringify([...triageSkip]));render()}
+  else setAvis(l.t,l.v); /* re-clic = retrait, meme canal auto */
+  if(ghost){
+    const stage=document.querySelector('.sw-stage');
+    if(stage)stage.appendChild(ghost);else gesteMakeFixed(ghost);
+    gesteReverseGhost(ghost);
+  }else{
+    gesteSon('annuler');
+    const card=$('swCard'),dir=GESTE_DIR[l.v]||[1,0];
+    if(card&&card._g&&!gesteRM.matches){
+      card._g.x=dir[0]*70;card._g.y=dir[1]*70;card._g.rawX=card._g.x;card._g.rawY=card._g.y;
+      gesteApply(card);gesteReturn(card,card._cfg,1);
+    }
+  }
+}
+function swipeCfg(card){
+  return{stage:document.querySelector('.sw-stage'),
+    next:document.querySelector('.sw-next'),next2:document.querySelector('.sw-next2'),
+    labels:{aime:$('swLK'),supprimer:$('swLD'),moyen:$('swLM')},
+    onCommit:(v,imp)=>swipeCommit(v,imp,card)};
+}
+function bindSwipe(){
+  const card=$('swCard');if(card)gesteAttach(card,swipeCfg(card));
+  document.querySelectorAll('.sw-next img,.sw-next2 img').forEach(im=>{if(im.decode)im.decode().catch(()=>{})});
+}
+
+/* --- Adaptateur pile heros (premier ecran, build A fournit le DOM) --- */
+function heroCommit(v,imp,card){
+  const t=card.dataset.title;if(!t||!GESTE_IMP[v])return;
+  gesteCaptureRect(card);
+  if(card._g&&card._g.raf)cancelAnimationFrame(card._g.raf);
+  card.remove();gesteDetachGhosts();
+  voteGrid(t,v); /* synchrone : setAvis auto + snack annuler 7 s existant */
+  const stage=document.querySelector('[data-geste-stage]');
+  gesteReattachGhosts(stage);
+  if(stage)stage.appendChild(card);else gesteMakeFixed(card);
+  gesteFlyGhost(card,card._cfg,v,imp);
+}
+function bindHeroGeste(stage){
+  if(!stage)return;
+  const card=stage.querySelector('[data-geste-card]');if(!card)return;
+  gesteAttach(card,{stage:stage,
+    next:stage.querySelector('[data-geste-next]'),next2:stage.querySelector('[data-geste-next2]'),
+    labels:{aime:card.querySelector('[data-geste-label="aime"]'),
+            supprimer:card.querySelector('[data-geste-label="supprimer"]'),
+            moyen:card.querySelector('[data-geste-label="moyen"]')},
+    onCommit:(v,imp)=>heroCommit(v,imp,card)});
+  stage.querySelectorAll('[data-geste-vote]').forEach(b=>{
+    if(b._gesteBound)return;b._gesteBound=true;
+    b.addEventListener('click',()=>{if(!gesteDrag)heroCommit(b.dataset.gesteVote,GESTE_IMP[b.dataset.gesteVote],card)});
+  });
+}
 document.addEventListener('keydown',e=>{if(!swipeOn)return;
  if(e.key==='Escape')closeSwipe();else if(e.key==='ArrowRight')swipeVote('aime');
- else if(e.key==='ArrowLeft')swipeVote('supprimer');else if(e.key==='ArrowUp'){e.preventDefault();swipeVote('moyen')}});
+ else if(e.key==='ArrowLeft')swipeVote('supprimer');else if(e.key==='ArrowUp'){e.preventDefault();swipeVote('moyen')}else if(e.key==='ArrowDown'){e.preventDefault();swipeVote('fait')}});
 
-const _render=render;render=function(){_render();renderTriage();updateTabs();renderChain();if(swipeOn&&!swipeBusy)renderSwipe();else if(!swipeOn)renderSwipeBtnOnly();syncPlayer()};
+const _render=render;render=function(){_render();renderTriage();updateTabs();renderChain();if(swipeOn&&!swipeBusy&&!gesteDrag)renderSwipe();else if(!swipeOn)renderSwipeBtnOnly();syncPlayer()};
 function renderSwipeBtnOnly(){const b=$('swipeBtn');if(!b)return;const q=triageNext();b.textContent=q.length?`⚡ Trier ${Math.min(10,q.length)} cartes — session courte (reste ${q.length})`:(triageSkip.size?`🃏 ${triageSkip.size} passée(s) à revoir`:'✅ Tout est trié')}
 $('q').addEventListener('input',render);$('sort').addEventListener('change',render);$('verdict').addEventListener('change',render);render();flushQueue();window.addEventListener('online',flushQueue);
+</script>
+<script>
+/* ===== TOUR 4 C : morph détail, fade-through onglet, cascade unique ===== */
+const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let currentVT=null,detailTitle=null,detailReturnFocus=null;
+let tabGhost=null,tabAnim=null,cascadeAnims=[],cascadeDone=false;
+
+function cancelCascade(){cascadeAnims.forEach(a=>{try{a.cancel()}catch(e){}});cascadeAnims=[]}
+function clearHeroName(){document.querySelectorAll('.vt-hero').forEach(el=>{el.style.viewTransitionName='';el.classList.remove('vt-hero')})}
+function cardImg(title){const cards=document.querySelectorAll('#grid .card[data-card]');
+  for(const c of cards)if(c.dataset.card===title)return c.querySelector('.ph img');return null}
+
+/* View Transition unique à la fois : un nouvel ordre saute l'ancienne. */
+function runVT(kind,update){
+  cancelCascade();
+  if(currentVT){try{currentVT.skipTransition()}catch(e){}}
+  if(!document.startViewTransition||reduceMotion()){update();return null}
+  document.documentElement.classList.add('vt-'+kind);
+  const vt=document.startViewTransition(update);currentVT=vt;
+  const done=()=>{if(currentVT!==vt)return;currentVT=null;
+    document.documentElement.classList.remove('vt-'+kind);clearHeroName()};
+  vt.finished.then(done,done);
+  return vt;
+}
+
+function renderDetail(i){
+  detailTitle=i.title;
+  const box=$('detail');box.style.setProperty('--halo',i.color||'#f472b6');
+  $('detailPh').innerHTML=i.img
+    ?`<img id="detailImg" decoding="async" class="${i.fit?'fit-contain':''}" src="${esc(i.img)}" alt="${esc(i.title)}" onerror="this.outerHTML='<div class=noimg>${i.initials}<small>photo indisponible</small></div>'">`
+    :`<div class="noimg" style="background:linear-gradient(135deg,${i.color}33,#14141d)">${i.initials}<small>pas de photo récupérable</small></div>`;
+  const tt=(i.tiktoks&&i.tiktoks.length?i.tiktoks:(i.tiktok?[i.tiktok]:[]));
+  const cur=avisOf(i);
+  const vb=(v,l)=>`<button type="button" data-dvote="${v}" aria-pressed="${cur===v}" class="${cur===v?'on-'+v:''}${v==='supprimer'?' dropbtn':''}">${l}</button>`;
+  $('detailIn').innerHTML=
+    `<div class="eyebrow" style="--cat:${i.color}">${i.nouveau?'🆕 NOUVEAU · ':''}${i.emoji} ${esc(i.catName)}</div>`
+    +`<h2 id="detailTitle">${esc(i.fullTitle)}</h2><p class="sum">${esc(i.summary)}</p>${i.body}`
+    +musicoBox(i,'detail')
+    +`<div class="tt-row">${tt.map((u,n,a)=>`<a class="tt" href="${esc(u)}" target="_blank" rel="noopener">▶ TikTok${a.length>1?' '+(n+1)+'/'+a.length:''}</a>`).join('')}`
+    +(i.link?`<a class="tt" href="${esc(i.link)}" target="_blank" rel="noopener">↗ Site officiel</a>`:'')+`</div>`
+    +`<div class="detail-votes">${vb('aime','❤️ J\'aime')}${vb('moyen','😐 Moyen')}${vb('fait','✅ Fait / plus besoin')}${vb('supprimer','🗑 Supprimer')}</div>`
+    +`<p class="src">Photo : ${esc(i.imgSrc||'visuel officiel')}</p>`;
+}
+
+function openDetail(title,trigger){
+  const i=DATA.items.find(x=>x.title===title);if(!i)return;
+  detailReturnFocus=trigger||document.activeElement;
+  const src=cardImg(title);
+  /* Pas de morph si photo absente/non décodée ou extrait en lecture sur
+     cette carte (snapshot figé) : fallback fade, contenu identique. */
+  const canMorph=!!(src&&src.complete&&src.naturalWidth
+    &&!(player.title===title&&!player.audio.paused));
+  if(canMorph){clearHeroName();src.classList.add('vt-hero');src.style.viewTransitionName='hero-photo'}
+  runVT('detail',()=>{
+    renderDetail(i);
+    $('detail').hidden=false;document.body.style.overflow='hidden';
+    if(canMorph){const dst=$('detailImg');
+      if(dst){dst.classList.add('vt-hero');dst.style.viewTransitionName='hero-photo'}
+      src.style.viewTransitionName='';src.classList.remove('vt-hero')}
+    requestAnimationFrame(()=>$('detail').classList.add('on'));
+    const x=document.querySelector('.detail-x');if(x)x.focus({preventScroll:true});
+  });
+}
+
+function closeDetail(){
+  const box=$('detail');if(box.hidden)return;
+  const dst=$('detailImg');
+  const canMorph=!!(dst&&cardImg(detailTitle));
+  if(canMorph){clearHeroName();dst.classList.add('vt-hero');dst.style.viewTransitionName='hero-photo'}
+  runVT('detail',()=>{
+    box.classList.remove('on');box.hidden=true;document.body.style.overflow='';
+    if(canMorph){const src=cardImg(detailTitle);
+      if(src){src.classList.add('vt-hero');src.style.viewTransitionName='hero-photo'}
+      if(dst){dst.style.viewTransitionName='';dst.classList.remove('vt-hero')}}
+    if(detailReturnFocus&&detailReturnFocus.isConnected)detailReturnFocus.focus({preventScroll:true});
+  });
+}
+
+document.addEventListener('click',e=>{
+  const open=e.target.closest('[data-open]');
+  if(open){openDetail(open.dataset.open,open);return}
+  if(e.target.closest('#detail [data-close]')||e.target.id==='detail'){closeDetail();return}
+  const v=e.target.closest('#detail [data-dvote]');
+  if(v){voteGrid(detailTitle,v.dataset.dvote);
+    const i=DATA.items.find(x=>x.title===detailTitle);if(i)renderDetail(i)}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('detail').hidden)closeDetail()});
+
+/* --- Onglet : fantôme de l'ancien contenu, swap déjà synchrone (§4) --- */
+function makeTabGhost(){
+  cancelCascade();
+  if(tabGhost){tabGhost.remove();tabGhost=null}
+  if(tabAnim){try{tabAnim.cancel()}catch(e){}tabAnim=null}
+  if(reduceMotion())return null;
+  const grid=$('grid'),r=grid.getBoundingClientRect();
+  if(r.bottom<0||r.top>innerHeight||!grid.children.length)return null;
+  const top=Math.max(r.top,0);
+  const wrap=document.createElement('div');
+  wrap.className='tab-ghost';wrap.setAttribute('aria-hidden','true');
+  if('inert' in wrap)wrap.inert=true;
+  wrap.style.left=r.left+'px';wrap.style.top=top+'px';
+  wrap.style.width=r.width+'px';
+  wrap.style.height=(Math.min(r.bottom,innerHeight)-top)+'px';
+  const clone=grid.cloneNode(true);
+  clone.removeAttribute('id');
+  clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+  clone.style.margin='0';
+  clone.style.opacity=getComputedStyle(grid).opacity;
+  clone.style.transform='translateY('+(r.top-top)+'px)';
+  wrap.appendChild(clone);document.body.appendChild(wrap);
+  tabGhost=wrap;return wrap;
+}
+function playTabFade(ghost){
+  if(reduceMotion()){if(ghost)ghost.remove();return}
+  if(ghost){
+    const a=ghost.animate([{opacity:1},{opacity:0}],
+      {duration:90,easing:'cubic-bezier(.3,0,1,1)',fill:'forwards'});
+    const kill=()=>{ghost.remove();if(tabGhost===ghost)tabGhost=null};
+    a.onfinish=kill;setTimeout(kill,160);
+  }
+  tabAnim=$('grid').animate(
+    [{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],
+    {duration:210,delay:50,easing:'cubic-bezier(0,0,0,1)',fill:'backwards'});
+}
+
+/* --- Cascade d'entrée : une seule fois par chargement, 8 cartes max --- */
+function cascadeIn(){
+  if(cascadeDone)return;cascadeDone=true;
+  if(reduceMotion()||document.hidden)return;
+  const cards=[...document.querySelectorAll('#grid .card,#triage .tcard')].slice(0,8);
+  cascadeAnims=cards.map((c,idx)=>c.animate(
+    [{opacity:0,transform:'translateY(10px) scale(.985)'},
+     {opacity:1,transform:'translateY(0) scale(1)'}],
+    {duration:320,delay:idx*40,easing:'cubic-bezier(0,0,0,1)',fill:'backwards'}));
+}
+/* Après le script tour 3 (reprise onglet L577–579) : grille définitive. */
+requestAnimationFrame(()=>requestAnimationFrame(cascadeIn));
 </script>
 <script>
 /* ===== TOUR 3 SIMPLIFIÉ : undo grille, reprise par onglet, recherche, progression =====
@@ -534,18 +1267,80 @@ function undoGrid(){
   if(!lastGridVote)return;
   const l=lastGridVote;lastGridVote=null;
   $('snack').classList.remove('on');clearTimeout(snackTimer);
+  if(typeof gesteUndoGhostByTitle==='function')gesteUndoGhostByTitle(l.title);
   setAvis(l.title,l.v==='fait'?'fait':(l.prev||l.v));
 }
 function clearFilters(){
   $('q').value='';cat='tout';$('verdict').value='tout';showHidden=false;showMoyen=false;
   render();saveTabState();$('q').focus();
 }
+
+/* TOUR 4 A+B : heros = triageNext()[0], contrat DOM geste B, vote via voteGrid (auto + undo 7 s).
+   Halo teinte par i.color (aucun canevas, aucun probe CORS). */
+let heroTitle=null;
+function renderHero(){
+  const el=$('hero');if(!el)return;
+  if(typeof gesteDrag!=='undefined'&&gesteDrag)return; /* ne jamais detruire la carte en main */
+  const filtered=$('q').value.trim()||cat!=='tout'||$('verdict').value!=='tout'||showHidden;
+  const show=tab==='trier'&&!filtered;
+  el.classList.toggle('on',show);
+  document.querySelectorAll('#grid .card[data-title]').forEach(c=>c.style.display='');
+  if(!show){if(heroTitle!==null){el.innerHTML='';heroTitle=null}return}
+  const q=triageNext(),i=q[0];
+  if(!i){
+    if(heroTitle!=='__done__'){heroTitle='__done__';
+      el.innerHTML=`<div class="hero-done"><h2>✅ Pile terminée</h2>
+        <p>Tout est trié. Tes aimés sont dans l'onglet Favoris.</p></div>`;}
+    return;
+  }
+  const dup=document.querySelector(`#grid .card[data-title="${CSS.escape(i.title)}"]`);
+  if(dup)dup.style.display='none';
+  if(heroTitle===i.title&&el.querySelector('[data-geste-card]'))return; /* meme carte : zero flicker */
+  heroTitle=i.title;
+  if(typeof gesteDetachGhosts==='function')gesteDetachGhosts();
+  const fan=[q[2],q[1]].map((n,k)=>n&&n.img?
+    `<div class="hero-fan f${2-k}" data-geste-next${k===0?'2':''} aria-hidden="true"><img loading="lazy" decoding="async" src="${esc(n.img)}" alt=""></div>`:'').join('');
+  const tt=(i.tiktoks&&i.tiktoks[0])||i.tiktok||'';
+  const vote=(v,ic,lb)=>`<button type="button" class="v-${v}" data-geste-vote="${v}" aria-label="${lb} : ${esc(i.title)}"><span aria-hidden="true">${ic}</span>${lb}</button>`;
+  el.innerHTML=`<div class="hero-halo" style="--halo:${i.color}"></div><div class="hero-stack" data-geste-stage>${fan}
+    <article class="hero-card" data-geste-card data-title="${esc(i.title)}">
+      <div class="hero-ph" data-geste-photo data-hero-open role="button" tabindex="0"
+           aria-label="Ouvrir la session de tri sur ${esc(i.title)}">
+        ${i.img?`<img fetchpriority="high" decoding="async" draggable="false" class="${i.fit?'fit-contain':''}" src="${esc(i.img)}" alt="${esc(i.title)}"
+          onerror="this.outerHTML='<div class=noimg style=background:linear-gradient(135deg,${i.color}33,#14141d)>${i.initials}<small>photo indisponible</small></div>'">`
+        :`<div class="noimg" style="background:linear-gradient(135deg,${i.color}33,#14141d)">${i.initials}<small>pas de photo récupérable</small></div>`}
+        <div class="hero-shade"></div>
+        <span class="sw-label keep" data-geste-label="aime">❤️ JE GARDE</span>
+        <span class="sw-label drop" data-geste-label="supprimer">🗑 SUPPRIMER</span>
+        <span class="sw-label mid" data-geste-label="moyen">😐 MOYEN</span>
+        <span class="hero-badge">${i.nouveau?'🆕 Nouveau · ':''}${esc(i.catName)}${i.rep?` · ×${i.rep}`:''}</span>
+        ${tt?`<a class="hero-tt" href="${esc(tt)}" target="_blank" rel="noopener">▶ TikTok</a>`:''}
+        <div class="hero-txt"><h2>${esc(i.title)}</h2><p>${esc(i.summary)}</p></div>
+        ${i.img?playOverlay(i):''}
+      </div>
+      <div class="hero-votes">
+        ${vote('aime','❤️',"J'aime")}${vote('moyen','😐','Moyen')}
+        ${vote('supprimer','🗑','Supprimer')}${vote('fait','✅','Fait')}
+      </div>
+    </article></div>`;
+  const stage=el.querySelector('[data-geste-stage]');
+  if(typeof gesteReattachGhosts==='function')gesteReattachGhosts(stage);
+  if(typeof bindHeroGeste==='function')bindHeroGeste(stage);
+  if(typeof syncPlayer==='function')syncPlayer();
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-hero-open]')&&!e.target.closest('[data-play],[data-seek],a,button'))openSwipe(10);
+});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-hero-open]')){e.preventDefault();openSwipe(10)}
+});
+
 function syncTour3(){
   const rest=DATA.items.filter(i=>!avisOf(i)&&!faitOf(i)).length;
   const done=DATA.items.length-rest;
   $('progressTxt').textContent=done+'/'+DATA.items.length+' triées · reste '+rest;
   $('progressFill').style.width=Math.round(done/DATA.items.length*100)+'%';
-  $('ctaSession').textContent=rest?('⚡ Trier '+Math.min(10,rest)+' cartes — session courte (reste '+rest+')'):'⭐ Tout est trié — voir tes favoris';
+  $('ctaSession').textContent=rest?('⚡ '+Math.min(10,rest)):'⭐';
   const q=$('q').value.trim();
   const filtered=!!q||cat!=='tout'||$('verdict').value!=='tout'||showHidden;
   $('clearFilters').classList.toggle('on',filtered);
@@ -556,7 +1351,7 @@ function syncTour3(){
   }
 }
 const _render3=render;
-render=function(){_render3();syncTour3()};
+render=function(){_render3();syncTour3();renderHero()};
 $('ctaSession').addEventListener('click',()=>{
   const rest=DATA.items.filter(i=>!avisOf(i)&&!faitOf(i)).length;
   if(rest)openSwipe(10);else setTab('favoris');
@@ -578,5 +1373,492 @@ if(uiState.tab&&uiState.tab!==tab){tab=uiState.tab;document.body.dataset.tab=tab
 restoreTabState(tab);render();
 window.scrollTo(0,(uiState.tabs[tab]&&uiState.tabs[tab].y)||0);
 
+</script>
+<script>
+/* ===== TOUR4 E : scene lecteur pochette + 5 micro-sons verre =====
+   Garde centrale : aucun micro-son pendant un extrait (ni ducking).
+   Moteur existant intact : 1 flux player.audio, previewUrl Apple en direct. */
+(function(){
+'use strict';
+const SON_KEY='nyrx-son-niveau-v1';
+const SON_LEVELS=['coupe','discret','normal'];
+const SON_GAIN={coupe:0,discret:.45,normal:1};
+const SON_LABEL={coupe:'🔇 Son coupé',discret:'🔊 Son discret',normal:'🔊 Son normal'};
+let sonLevel='discret';
+try{const v=localStorage.getItem(SON_KEY);if(SON_LEVELS.includes(v))sonLevel=v}catch(e){}
+const son={ctx:null,bus:null,master:null,voices:new Set(),last:0,seq:0,
+ startingUntil:0,tailUntil:0,scrubbing:false,scrubEl:null,suppress:false,
+ errTitle:null,lastTitle:null,sceneTitle:null,sceneOpen:false,sceneVoted:null,
+ loading:false,dockKey:'',sceneKey:'',returnFocus:null,prevOverflow:''};
+const $son=id=>document.getElementById(id);
+const itemOf=t=>DATA.items.find(x=>x.title===t)||null;
+
+/* ---------- garde centrale ---------- */
+function musicActive(){
+ const a=player.audio,n=performance.now();
+ return document.hidden||son.scrubbing||n<son.startingUntil||n<son.tailUntil
+  ||(!!player.title&&!a.paused&&!a.ended)||(chain.on&&!a.paused);
+}
+function killVoices(){ /* rampe ~15 ms : aucune queue de micro-son sur l'intro */
+ if(!son.ctx)return;const t=son.ctx.currentTime;
+ son.voices.forEach(v=>{try{
+  v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.005);
+  v.oscs.forEach(o=>{try{o.stop(t+.04)}catch(e){}});
+ }catch(e){}});
+}
+function armPlay(){killVoices();son.startingUntil=performance.now()+800}
+
+/* ---------- synthese verre : 5 sons, une seule matiere ---------- */
+const SON_NOTES={
+ aime:[[1568,0,.18,.075],[2093,.07,.16,.06]],
+ moyen:[[1175,0,.09,.065]],
+ supprimer:[[880,0,.15,.055],[659,.08,.17,.05]],
+ tick:[[1047,0,.07,.05]],
+ session:[[1319,0,.16,.06],[1568,.10,.16,.06],[2093,.20,.22,.07]]};
+function ensureCtx(){
+ if(sonLevel==='coupe')return null;
+ if(!son.ctx){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  son.ctx=new AC(); /* session ambient par defaut : respecte le silencieux iPhone */
+  const hp=son.ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=300;
+  const comp=son.ctx.createDynamicsCompressor();
+  comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value=12;
+  comp.attack.value=.003;comp.release.value=.12;
+  son.master=son.ctx.createGain();son.master.gain.value=SON_GAIN[sonLevel];
+  hp.connect(comp);comp.connect(son.master);son.master.connect(son.ctx.destination);
+  son.bus=hp;
+ }
+ if(son.ctx.state==='suspended'){const p=son.ctx.resume();if(p&&p.catch)p.catch(()=>{})}
+ return son.ctx;
+}
+function glassNote(freq,delay,dur,peak){
+ const ctx=son.ctx,t=ctx.currentTime+.01+delay;
+ const g=ctx.createGain();
+ g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(peak,t+.005);
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ g.connect(son.bus);
+ const voice={g:g,oscs:[]};
+ [[1,1],[2.99,.22],[4.16,.07]].forEach(([m,amp])=>{
+  const o=ctx.createOscillator();o.type='sine';o.frequency.value=freq*m;
+  const og=ctx.createGain();og.gain.value=amp;
+  o.connect(og);og.connect(g);o.start(t);o.stop(t+dur+.05);voice.oscs.push(o);
+ });
+ son.voices.add(voice);
+ voice.oscs[0].onended=()=>{son.voices.delete(voice);try{g.disconnect()}catch(e){}};
+}
+function microSon(name){ /* point d'emission unique, consulte la garde */
+ if(son.suppress||sonLevel==='coupe'||musicActive())return false;
+ const now=performance.now();
+ if(now-son.last<90)return false; /* rafale de votes : un seul son */
+ if(!ensureCtx())return false;
+ son.last=now;son.seq++;
+ const f=1+(((son.seq*37)%7)-3)*.005; /* variation deterministe +-1,5 % */
+ (SON_NOTES[name]||[]).forEach(([fr,d,du,p])=>glassNote(fr*f,d,du,p));
+ return true;
+}
+
+/* ---------- DOM : bouton niveau + dock + scene ---------- */
+const levelBtn=document.createElement('button');
+levelBtn.type='button';levelBtn.id='sonLevelBtn';
+levelBtn.setAttribute('aria-label','Niveau des micro-sons, toucher pour changer');
+const cta=$son('ctaSession');
+if(cta)cta.insertAdjacentElement('afterend',levelBtn);
+else{const host=document.querySelector('.head-row')||document.querySelector('header')||document.body;host.appendChild(levelBtn)}
+function syncLevelBtn(){levelBtn.textContent=SON_LABEL[sonLevel]}
+syncLevelBtn();
+levelBtn.addEventListener('click',()=>{
+ sonLevel=SON_LEVELS[(SON_LEVELS.indexOf(sonLevel)+1)%SON_LEVELS.length];
+ try{localStorage.setItem(SON_KEY,sonLevel)}catch(e){}
+ syncLevelBtn();
+ if(sonLevel==='coupe')killVoices();
+ else{
+  if(son.master)son.master.gain.setTargetAtTime(SON_GAIN[sonLevel],son.ctx.currentTime,.01);
+  microSon('tick'); /* apercu = tick existant, muet si extrait en cours */
+ }
+});
+window.addEventListener('storage',e=>{
+ if(e.key!==SON_KEY||!SON_LEVELS.includes(e.newValue))return;
+ sonLevel=e.newValue;syncLevelBtn();
+ if(sonLevel==='coupe')killVoices();
+ else if(son.master)son.master.gain.setTargetAtTime(SON_GAIN[sonLevel],son.ctx.currentTime,.01);
+});
+
+const dock=document.createElement('div');
+dock.id='sonDock';dock.setAttribute('role','region');dock.setAttribute('aria-label','Lecteur extrait');
+dock.innerHTML=
+ '<button type="button" class="son-cover" data-son="expand" aria-label="Ouvrir le lecteur plein écran"><img id="sonDockImg" alt=""></button>'
+ +'<div class="son-dock-main"><div id="sonDockTitle"></div><div id="sonDockSub"></div>'
+ +'<div class="son-seekrow"><span id="sonDockCur">0:00</span>'
+ +'<div class="son-seekwrap"><input type="range" class="son-seek" id="sonDockSeek" min="0" max="1000" step="1" value="0" aria-label="Progression de l\'extrait"><span class="son-mark" id="sonDockMark" hidden></span></div>'
+ +'<span id="sonDockRem">−0:30</span></div></div>'
+ +'<button type="button" class="son-ic" id="sonDockNext" data-son="next" aria-label="Extrait suivant" hidden>⏭</button>'
+ +'<button type="button" class="son-play" id="sonDockPlay" data-son="play" aria-label="Lecture">▶</button>'
+ +'<button type="button" class="son-ic son-expand-btn" data-son="expand" aria-label="Ouvrir le lecteur plein écran">⌃</button>'
+ +'<button type="button" class="son-ic" data-son="close" aria-label="Fermer le lecteur">✕</button>'
+ +'<div id="sonDockRow"></div>';
+document.body.appendChild(dock);
+
+const scene=document.createElement('div');
+scene.id='sonScene';scene.setAttribute('role','dialog');
+scene.setAttribute('aria-modal','true');scene.setAttribute('aria-label','Lecteur musique');
+scene.innerHTML=
+ '<img id="sonSceneBg" alt=""><div class="son-scene-veil"></div><div class="son-scene-in">'
+ +'<div class="son-scene-top"><span class="son-scene-eyebrow" id="sonSceneEyebrow">Extrait officiel Apple 30 s</span>'
+ +'<button type="button" class="son-ic" id="sonSceneClose" data-son="scene-close" aria-label="Fermer le lecteur plein écran">✕</button></div>'
+ +'<img id="sonSceneCover" alt="">'
+ +'<h2 id="sonSceneTitle"></h2><p id="sonSceneSub"></p>'
+ +'<div class="son-seekrow"><span id="sonSceneCur">0:00</span>'
+ +'<div class="son-seekwrap"><input type="range" class="son-seek" id="sonSceneSeek" min="0" max="1000" step="1" value="0" aria-label="Progression de l\'extrait"><span class="son-mark" id="sonSceneMark" hidden></span></div>'
+ +'<span id="sonSceneRem">−0:30</span></div>'
+ +'<div class="son-controls">'
+ +'<button type="button" class="son-ic" data-son="restart" aria-label="Recommencer l\'extrait">↺</button>'
+ +'<button type="button" class="son-play" id="sonScenePlay" data-son="scene-play" aria-label="Lecture">▶</button>'
+ +'<button type="button" class="son-ic" id="sonSceneNext" data-son="next" aria-label="Extrait suivant" hidden>⏭</button>'
+ +'</div><div id="sonSceneVotes"></div><div class="son-scene-links" id="sonSceneLinks"></div>'
+ +'<p class="son-attrib">Extrait fourni par Apple Music · provided courtesy of iTunes</p>'
+ +'</div>';
+document.body.appendChild(scene);
+
+/* ---------- rendu dock + scene (maj legere, jamais de rebuild pendant un scrub) ---------- */
+function setSeek(el,curEl,remEl,markEl){
+ const a=player.audio,dur=a.duration||30;
+ const cur=(son.scrubEl===el)?(Number(el.value)/1000*dur):a.currentTime;
+ if(son.scrubEl!==el)el.value=String(Math.round(Math.min(1,Math.max(0,a.currentTime/dur))*1000));
+ const pct=Math.min(100,Math.max(0,cur/dur*100));
+ el.style.background='linear-gradient(90deg,#f472b6 '+pct+'%,rgba(255,255,255,.3) '+pct+'%) center/100% 4px no-repeat';
+ el.setAttribute('aria-valuetext',fmt(cur)+' sur '+fmt(dur));
+ curEl.textContent=fmt(cur);remEl.textContent='−'+fmt(Math.max(0,dur-cur));
+ const showMark=chain.on&&chain.limit!==Infinity;
+ markEl.hidden=!showMark;
+ if(showMark)markEl.style.left=(15/dur*100)+'%';
+}
+function playState(title){
+ const a=player.audio;
+ return{playing:player.title===title&&!a.paused&&!a.ended,
+        ended:player.title===title&&a.ended,
+        loading:son.loading&&player.title===title};
+}
+function paintPlay(btn,title){
+ const s=playState(title);
+ btn.classList.toggle('loading',s.loading);
+ btn.textContent=s.loading?'':(s.ended?'↺':(s.playing?'⏸':'▶'));
+ btn.setAttribute('aria-pressed',String(s.playing));
+ btn.setAttribute('aria-label',s.ended?'Recommencer l\'extrait':(s.playing?'Pause':'Lecture'));
+}
+function chainRowHtml(){
+ if(chain.done)return (chain.passed.length?'<button type="button" data-son="revoir">↩ Revoir les passés</button>':'')
+  +(chain.last?'<button type="button" data-son="chain-undo">↩ Annuler le dernier vote</button>':'')
+  +'<button type="button" data-son="done-close">Fermer</button>';
+ return '<button type="button" class="keep" data-son="chain-vote" data-v="aime">❤️ Garder</button>'
+  +'<button type="button" class="mid" data-son="chain-vote" data-v="moyen">😐 Moyen</button>'
+  +'<button type="button" class="drop" data-son="chain-vote" data-v="supprimer">🗑 Supprimer</button>'
+  +'<button type="button" data-son="chain-pass">⏭ Passer</button>'
+  +(chain.limit===Infinity?'':'<button type="button" data-son="chain-fin">Écouter la fin</button>')
+  +(chain.last?'<button type="button" data-son="chain-undo">↩ Annuler</button>':'')
+  +'<button type="button" data-son="chain-stop">✕ Arrêter</button>';
+}
+function renderSon(){
+ const a=player.audio;
+ if(chain.on&&chain.q[0])son.lastTitle=chain.q[0];
+ else if(player.title)son.lastTitle=player.title;
+ const dockTitle=chain.on?chain.q[0]:(player.title||son.errTitle||(chain.done?son.lastTitle:null));
+ const show=!!dockTitle||chain.done;
+ dock.classList.toggle('show',show);
+ document.body.classList.toggle('son-dock-on',show);
+ document.body.style.paddingBottom=show?(dock.offsetHeight+92)+'px':'';
+ if(show){
+  const i=itemOf(dockTitle);
+  const img=$son('sonDockImg');
+  if(i&&img.getAttribute('src')!==i.img)img.src=i.img||'';
+  $son('sonDockNext').hidden=!chain.on;
+  if(chain.done){
+   $son('sonDockTitle').textContent='🎧 Écoute-tri terminée';
+   $son('sonDockSub').textContent='❤️ '+chain.n.aime+' gardés · 😐 '+chain.n.moyen+' moyen · 🗑 '+chain.n.supprimer+' supprimés · ⏭ '+chain.passed.length+' passés';
+  }else if(i){
+   $son('sonDockTitle').textContent=i.musico.nomExact;
+   $son('sonDockSub').textContent=son.errTitle===dockTitle&&!player.title
+    ?'Extrait injoignable · touche ↺ pour réessayer'
+    :chain.on?('🎧 '+(chain.total-chain.q.length+1)+'/'+chain.total+' · '+(a.paused?'en pause':'extrait officiel')+(chain.limit===Infinity?' · jusqu\'à la fin':' · passage à 0:15'))
+    :((i.musico.dansMusico?'Dans Musico'+(i.musico.playlistMuse?' · playlist « muse »':''):'Pas encore dans Musico')+' · extrait officiel Apple');
+  }
+  $son('sonDockSeek').disabled=chain.done||(son.errTitle===dockTitle&&!player.title);
+  $son('sonDockPlay').style.visibility=chain.done?'hidden':'';
+  paintPlay($son('sonDockPlay'),dockTitle);
+  if(son.errTitle===dockTitle&&!player.title&&!chain.done){
+   $son('sonDockPlay').textContent='↺';
+   $son('sonDockPlay').setAttribute('aria-label','Réessayer l\'extrait');
+  }
+  setSeek($son('sonDockSeek'),$son('sonDockCur'),$son('sonDockRem'),$son('sonDockMark'));
+  const key=[dockTitle,chain.on,chain.done,chain.limit,chain.passed.length,chain.last?chain.last.t:''].join('|');
+  if(key!==son.dockKey){
+   son.dockKey=key;
+   const row=$son('sonDockRow');
+   row.innerHTML=(chain.on||chain.done)?chainRowHtml():'';
+   row.classList.toggle('show',chain.on||chain.done);
+   if(show)document.body.style.paddingBottom=(dock.offsetHeight+92)+'px';
+  }
+ }
+ if(son.sceneOpen){
+  if(chain.on&&chain.q[0])son.sceneTitle=chain.q[0];
+  const i=itemOf(son.sceneTitle);
+  if(i){
+   const cover=$son('sonSceneCover'),bg=$son('sonSceneBg');
+   if(cover.getAttribute('src')!==i.img){cover.src=i.img||'';bg.src=i.img||''}
+   cover.style.opacity=i.img?'1':'0';bg.style.opacity=i.img?'.45':'0';
+   cover.alt='Pochette de '+i.musico.nomExact;
+   $son('sonSceneEyebrow').textContent=chain.on
+    ?('Écoute-tri · '+(chain.total-chain.q.length+1)+'/'+chain.total)
+    :'Extrait officiel Apple 30 s';
+   $son('sonSceneTitle').textContent=i.musico.nomExact;
+   $son('sonSceneSub').textContent=(i.musico.dansMusico
+     ?'Dans Musico'+(i.musico.playlistMuse?' · playlist « muse »':'')
+     :'Pas encore dans Musico')+(i.musico.version?' · '+i.musico.version:'')
+     +(son.errTitle===son.sceneTitle&&!player.title?' · extrait injoignable, touche ↺':'');
+   $son('sonSceneNext').hidden=!chain.on;
+   paintPlay($son('sonScenePlay'),son.sceneTitle);
+   if(son.errTitle===son.sceneTitle&&!player.title){
+    $son('sonScenePlay').textContent='↺';
+    $son('sonScenePlay').setAttribute('aria-label','Réessayer l\'extrait');
+   }
+   setSeek($son('sonSceneSeek'),$son('sonSceneCur'),$son('sonSceneRem'),$son('sonSceneMark'));
+   const key=[son.sceneTitle,chain.on,chain.done,avisOf(i),faitOf(i),son.sceneVoted].join('|');
+   if(key!==son.sceneKey){
+    son.sceneKey=key;
+    const box=$son('sonSceneVotes');
+    if(chain.done){
+     box.innerHTML='<div class="son-state"><span>🎧 Écoute-tri terminée : ❤️ '+chain.n.aime+' · 😐 '+chain.n.moyen+' · 🗑 '+chain.n.supprimer+'</span>'
+      +'<button type="button" data-son="scene-close">Fermer</button></div>';
+    }else if(chain.on){
+     box.innerHTML='<div class="son-votes chain">'
+      +'<button type="button" class="keep" data-son="chain-vote" data-v="aime">❤️ Garder</button>'
+      +'<button type="button" class="mid" data-son="chain-vote" data-v="moyen">😐 Moyen</button>'
+      +'<button type="button" class="drop" data-son="chain-vote" data-v="supprimer">🗑 Supprimer</button></div>'
+      +'<div class="son-votes" style="grid-template-columns:1fr"><button type="button" data-son="chain-pass">⏭ Passer sans voter</button></div>';
+    }else if(!avisOf(i)&&!faitOf(i)){
+     box.innerHTML='<div class="son-votes">'
+      +'<button type="button" class="drop" data-son="vote" data-v="supprimer">🗑<br>Supprimer</button>'
+      +'<button type="button" class="mid" data-son="vote" data-v="moyen">😐<br>Moyen</button>'
+      +'<button type="button" class="done" data-son="vote" data-v="fait">✅<br>Fait</button>'
+      +'<button type="button" class="keep" data-son="vote" data-v="aime">❤️<br>Je garde</button></div>';
+    }else{
+     const lab=faitOf(i)?'✅ Fait':({aime:'❤️ Aimé',moyen:'😐 Moyen',supprimer:'🗑 Supprimé'}[avisOf(i)]||'Voté');
+     box.innerHTML='<div class="son-state"><span>'+lab+'</span>'
+      +(son.sceneVoted===son.sceneTitle?'<button type="button" data-son="scene-undo">↩ Annuler</button>':'')
+      +'</div>';
+    }
+    const links=$son('sonSceneLinks');
+    links.innerHTML='<a href="https://musico-3us.pages.dev/" target="_blank" rel="noopener">🎵 Ouvrir Musico</a>'
+     +(i.link&&i.link.includes('music.apple.com')
+       ?'<a href="'+esc(i.link)+'" target="_blank" rel="noopener">Ouvrir dans Apple Music</a>':'');
+   }
+  }
+ }
+ if('mediaSession' in navigator){
+  try{
+   navigator.mediaSession.playbackState=player.title&&!a.paused?'playing':'paused';
+   if(a.duration&&isFinite(a.duration))navigator.mediaSession.setPositionState({
+    duration:a.duration,playbackRate:a.playbackRate||1,
+    position:Math.min(a.currentTime,a.duration)});
+  }catch(e){}
+ }
+}
+function setMeta(i){
+ if(!i||!('mediaSession' in navigator))return;
+ try{navigator.mediaSession.metadata=new MediaMetadata({
+  title:i.musico.nomExact,
+  artist:i.musico.dansMusico?'Dans Musico · Favoris TikTok':'Extrait 30 s · Favoris TikTok',
+  artwork:i.img?[{src:i.img,sizes:'512x512'}]:[]})}catch(e){}
+}
+if('mediaSession' in navigator){
+ const ms=navigator.mediaSession,a=player.audio;
+ const on=(act,fn)=>{try{ms.setActionHandler(act,fn)}catch(e){}};
+ on('play',()=>{const t=player.title||son.lastTitle;if(t&&a.paused)togglePlay(t)});
+ on('pause',()=>a.pause());
+ on('seekto',d=>{if(d.seekTime!=null)a.currentTime=d.seekTime});
+ on('seekbackward',d=>{a.currentTime=Math.max(0,a.currentTime-(d.seekOffset||10))});
+ on('seekforward',d=>{a.currentTime=Math.min(a.duration||30,a.currentTime+(d.seekOffset||10))});
+ on('previoustrack',()=>{a.currentTime=0});
+ on('nexttrack',()=>{if(chain.on)chainPass()});
+}
+
+/* ---------- scene : ouverture / fermeture ---------- */
+function openScene(){
+ const t=chain.on?chain.q[0]:(player.title||son.errTitle||son.lastTitle);
+ if(!t||chain.done)return;
+ son.sceneTitle=t;son.sceneKey='';son.sceneOpen=true;
+ son.returnFocus=document.activeElement;
+ son.prevOverflow=document.body.style.overflow;
+ document.body.style.overflow='hidden';
+ scene.classList.add('show');scene.scrollTop=0;
+ renderSon();$son('sonSceneClose').focus();
+}
+function closeScene(){
+ son.sceneOpen=false;scene.classList.remove('show');
+ document.body.style.overflow=son.prevOverflow;
+ if(son.returnFocus&&son.returnFocus.focus)son.returnFocus.focus();
+ renderSon();
+}
+document.addEventListener('keydown',e=>{
+ if(!son.sceneOpen)return;
+ if(e.key==='Escape'||e.key.startsWith('Arrow')||['1','2','3','4'].includes(e.key))e.stopPropagation();
+ if(e.key==='Escape'){e.preventDefault();closeScene()}
+ if(e.key==='Tab'){
+  const f=scene.querySelectorAll('button:not([hidden]),input,a[href]');
+  if(!f.length)return;
+  const first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+ }
+},true);
+
+/* ---------- actions dock / scene ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-son]');if(!b)return;
+ const act=b.dataset.son;
+ if(act==='expand')openScene();
+ else if(act==='scene-close')closeScene();
+ else if(act==='close'){
+  if(chain.done){chain.done=false;renderChain()}
+  else if(chain.on)chainStop();
+  else{player.audio.pause();player.title=null;son.errTitle=null;syncPlayer()}
+  renderSon();
+ }
+ else if(act==='play'){const t=chain.on?chain.q[0]:(player.title||son.errTitle);if(t)togglePlay(t)}
+ else if(act==='scene-play'){if(son.sceneTitle)togglePlay(son.sceneTitle)}
+ else if(act==='restart'){
+  const t=son.sceneTitle||player.title;if(!t)return;
+  if(player.title===t){player.audio.currentTime=0;if(player.audio.paused)togglePlay(t)}
+  else togglePlay(t);
+  renderSon();
+ }
+ else if(act==='next'){if(chain.on)chainPass()}
+ else if(act==='vote'){son.sceneVoted=son.sceneTitle;voteGrid(son.sceneTitle,b.dataset.v);renderSon()}
+ else if(act==='scene-undo'){undoGrid();son.sceneVoted=null;renderSon()}
+ else if(act==='chain-vote')chainVote(b.dataset.v);
+ else if(act==='chain-pass')chainPass();
+ else if(act==='chain-fin'){chain.limit=Infinity;renderChain()}
+ else if(act==='chain-undo')chainUndo();
+ else if(act==='chain-stop')chainStop();
+ else if(act==='revoir')chainStart(chain.passed.slice());
+ else if(act==='done-close'){chain.done=false;renderChain();renderSon()}
+});
+/* seek dock/scene : scrub = garde armee, application au relachement */
+[$son('sonDockSeek'),$son('sonSceneSeek')].forEach(el=>{
+ el.addEventListener('input',()=>{
+  son.scrubbing=true;son.scrubEl=el;killVoices();renderSon();
+ });
+ el.addEventListener('change',()=>{
+  const a=player.audio,dur=a.duration||30;
+  let t=Number(el.value)/1000*dur;
+  if(chain.on&&chain.limit!==Infinity)t=Math.min(t,14.9);
+  if(player.title)a.currentTime=Math.min(dur,Math.max(0,t));
+  son.scrubbing=false;son.scrubEl=null;
+  son.tailUntil=performance.now()+400;
+  renderSon();
+ });
+ el.addEventListener('pointercancel',()=>{son.scrubbing=false;son.scrubEl=null;renderSon()});
+});
+/* seek existant sur les cartes : meme queue de silence */
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-seek]')){killVoices();son.tailUntil=performance.now()+400}
+},true);
+/* contexte audio paresseux, au premier geste seulement */
+document.addEventListener('pointerdown',()=>{if(sonLevel!=='coupe')ensureCtx()},true);
+document.addEventListener('keydown',()=>{if(sonLevel!=='coupe')ensureCtx()},true);
+
+/* ---------- evenements du flux unique ---------- */
+const A=player.audio;
+A.addEventListener('play',()=>{son.loading=false;son.errTitle=null;armPlay();renderSon()});
+A.addEventListener('playing',()=>{son.loading=false;killVoices();renderSon()});
+A.addEventListener('waiting',()=>{son.loading=true;renderSon()});
+A.addEventListener('stalled',()=>{son.loading=true;renderSon()});
+A.addEventListener('canplay',()=>{son.loading=false;renderSon()});
+A.addEventListener('pause',()=>{son.tailUntil=performance.now()+400;renderSon()});
+A.addEventListener('ended',()=>{son.loading=false;son.tailUntil=performance.now()+400;renderSon()});
+A.addEventListener('seeking',()=>{killVoices();son.tailUntil=performance.now()+400});
+A.addEventListener('error',()=>{
+ son.loading=false;son.tailUntil=performance.now()+400;
+ if(!chain.on&&son.lastTitle)son.errTitle=son.lastTitle;
+ renderSon();
+});
+
+/* ---------- enveloppes : sons sur votes/undo, garde sur lecture ---------- */
+const _setAvis=setAvis;
+setAvis=function(title,avis){
+ const i=itemOf(title),prev=i?avisOf(i):'';
+ const wasActive=musicActive(); /* capture AVANT : Supprimer/Fait mettent en pause */
+ const willAdvance=chain.on&&!chain.internal&&title===chain.q[0]&&avis!=='fait';
+ const finalSwipe=swipeOn&&avis!=='fait'
+  &&(swipeDone>=sessionLimit||triageNext().length<=1);
+ if(willAdvance)armPlay();
+ const r=_setAvis(title,avis);
+ if(!son.suppress&&!wasActive&&!willAdvance){
+  if(avis==='fait'||prev===avis)microSon('tick');
+  else if(i&&avisOf(i)===avis)microSon(finalSwipe?'session':avis);
+ }
+ renderSon();return r;
+};
+const _triagePass=triagePass;
+triagePass=function(t){
+ const finalSwipe=swipeOn&&(swipeDone>=sessionLimit||triageNext().length<=1);
+ const wasActive=musicActive();
+ const r=_triagePass(t);
+ if(finalSwipe&&!wasActive)microSon('session'); /* Passer seul = silence */
+ renderSon();return r;
+};
+['undoGrid','swipeUndo','triageUndo'].forEach(name=>{
+ const orig=window[name];
+ window[name]=function(){
+  const wasActive=musicActive();
+  son.suppress=true;
+  try{return orig.apply(this,arguments)}
+  finally{son.suppress=false;if(!wasActive)microSon('tick');renderSon()}
+ };
+});
+const _togglePlay=togglePlay;
+togglePlay=function(title){
+ const i=itemOf(title);
+ const willPlay=!!(i&&i.musico&&i.musico.previewUrl
+  &&(player.title!==title||player.audio.paused));
+ if(willPlay){armPlay();son.errTitle=null;son.lastTitle=title;setMeta(i)}
+ const r=_togglePlay(title);renderSon();return r;
+};
+const _chainPlay=chainPlay;
+chainPlay=function(){
+ armPlay();
+ const i=itemOf(chain.q[0]);
+ if(i){son.lastTitle=i.title;setMeta(i)}
+ const r=_chainPlay();renderSon();return r;
+};
+const _chainVote=chainVote;
+chainVote=function(v){ /* vote + enchainement immediat = muet, toujours */
+ armPlay();son.suppress=true;
+ try{return _chainVote(v)}finally{son.suppress=false;renderSon()}
+};
+const _chainPass=chainPass;
+chainPass=function(){armPlay();const r=_chainPass();renderSon();return r};
+const _chainUndo=chainUndo;
+chainUndo=function(){ /* relance l'extrait : pas de tick par-dessus */
+ armPlay();son.suppress=true;
+ try{return _chainUndo()}finally{son.suppress=false;renderSon()}
+};
+const _chainFinish=chainFinish;
+chainFinish=function(){const r=_chainFinish();son.tailUntil=performance.now()+400;renderSon();return r};
+const _chainStop=chainStop;
+chainStop=function(){const r=_chainStop();son.tailUntil=performance.now()+400;renderSon();return r};
+const _syncPlayer=syncPlayer;
+syncPlayer=function(){const r=_syncPlayer();renderSon();return r};
+const _renderChain=renderChain;
+renderChain=function(){const r=_renderChain();renderSon();return r};
+
+renderSon();
+})();
+</script>
+
+<script>
+/* Arbitrage : bouton niveau son dans la barre de recherche (en-tete heros = 1 ligne). */
+(function(){var b=document.getElementById('sonLevelBtn'),row=document.querySelector('.bar .row');
+ if(b&&row)row.appendChild(b);})();
 </script>
 </body></html>
