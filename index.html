@@ -2527,8 +2527,8 @@ player.audio.addEventListener('error',()=>{if(!radio.on)return;
   if(++radio.err>=3){radio.toast='Extraits injoignables, radio arrêtée.';radio.on=false;renderRadio();return}
   radio.toast='Extrait indisponible, suivant…';radioNext(true)});
 /* boutons d'entree : sous Lots/Duel (aujourd'hui + fin de journee) et onglet Musique/Favoris */
-const _lotsBtnHtmlRadio=lotsBtnHtml;
-lotsBtnHtml=function(){return _lotsBtnHtmlRadio()+radioBtnHtml()};
+const _actionBtnHtmlRadio=actionBtnHtml;
+actionBtnHtml=function(){return radioBtnHtml()+_actionBtnHtmlRadio()};
 const _renderChainRadio=renderChain;
 renderChain=function(){_renderChainRadio();
   if(!chain.on&&(tab==='musique'||tab==='favoris')){const box=$('chainBox');
