@@ -649,7 +649,8 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 
 /* passage 2026-12-28 05h : mode Duel */
 .quick-row{display:flex;gap:8px;margin:0 0 12px}
-.quick-row #lotsBtn{flex:1;width:auto;margin:0}
+.quick-row #lotsBtn{flex:1;width:auto;margin:0;min-width:0}
+.quick-row #lotsBtn span{white-space:normal;text-align:right}
 #duelBtn{flex:1;min-height:52px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line,#282836);border-radius:16px;background:var(--surface,#15151f);color:var(--ink,#f4f4f8);font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
 #duelBtn span{font-size:13px;font-weight:700;white-space:nowrap;color:var(--muted,#a1a1b3)}
 #duelBtn:active{transform:scale(.99)}
@@ -2261,7 +2262,7 @@ function duelBtnHtml(){
 const _lotsBtnHtml=lotsBtnHtml;
 lotsBtnHtml=function(){
   const lots=_lotsBtnHtml(),duel=duelBtnHtml();
-  if(lots&&duel)return '<div class="quick-row">'+lots+duel+'</div>';
+  if(lots&&duel)return '<div class="quick-row">'+lots.replace('🧺 Tri par lots','🧺 Lots')+duel+'</div>';
   return lots||duel;
 };
 function openDuel(){if(typeof chain!=='undefined'&&chain.on)chainStop();
