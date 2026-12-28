@@ -2122,8 +2122,8 @@ function lotRow(i,solo){
     :'<div class="lot-init">'+esc(i.initials||'?')+'</div>';
   let s='<div class="lot-row'+(ex?' excluded':'')+'">'
     +'<div class="lot-ph">'+ph+'</div>'
-    +(i.musico&&i.musico.previewUrl?playBtn(i):'<span></span>')
     +'<button type="button" class="lot-txt" onclick="lotToggle('+lotQ(i.title)+')" aria-label="'+(ex?'Réinclure ':'Exclure ')+esc(i.title)+' du lot"><b>'+esc(i.title)+'</b><span>'+esc(i.summary||'')+'</span><span class="lot-badges">'+badges+'</span></button>'
+    +(i.musico&&i.musico.previewUrl?playBtn(i):'<span></span>')
     +'<button type="button" class="lot-solo-btn" onclick="lotSoloOpen=lotSoloOpen==='+lotQ(i.title)+'?null:'+lotQ(i.title)+';renderLot()" aria-label="Voter seulement '+esc(i.title)+'">⋯</button></div>';
   if(lotSoloOpen===i.title){
     s+='<div class="lot-solo">'
