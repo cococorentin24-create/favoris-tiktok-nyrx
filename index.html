@@ -597,6 +597,54 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 .td-end button.ghost{background:var(--surface-2,#1e1e2b);color:var(--ink,#f4f4f8);border:1px solid var(--line-2,#262633)}
 .td-end .td-rest{background:none}
 @media(prefers-reduced-motion:reduce){.td-card{animation:none!important}}
+
+/* passage 2026-12-28 02h : Tri par lots */
+#lotsBtn{width:100%;min-height:52px;margin:0 0 12px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;border-radius:16px;background:var(--accent,#f472b6);color:var(--accent-ink,#14060f);font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+#lotsBtn span{font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+#today.has-lots .td-ph{max-height:calc(44dvh - 64px)}
+#lotsBtn:active{transform:scale(.99)}
+#lots{position:fixed;inset:0;z-index:65;background:var(--bg,#0a0a0f);display:none;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+#lots.open{display:flex}
+.lot-scroll{flex:1;min-height:0;overscroll-behavior:contain;overflow-y:auto;max-width:560px;width:100%;margin:0 auto;-webkit-overflow-scrolling:touch}
+.lot-head{display:flex;align-items:center;gap:10px;max-width:560px;width:100%;margin:0 auto}
+.lot-head .lot-prog{flex:1;color:var(--muted,#a1a1b3);font-size:13px;font-weight:700}
+.lot-x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line,#282836);background:var(--surface,#15151f);color:var(--ink,#f4f4f8);font-size:18px;cursor:pointer;flex:none}
+.lot-bar{height:6px;border-radius:999px;background:#262633;overflow:hidden;max-width:560px;width:100%;margin:8px auto 4px}
+.lot-bar i{display:block;height:100%;background:var(--accent,#f472b6);border-radius:999px;transition:width .3s}
+.lot-title{font-size:26px;font-weight:850;letter-spacing:-.02em;line-height:1.15;margin:10px 0 2px;color:var(--ink,#f4f4f8)}
+.lot-sub{color:var(--muted,#a1a1b3);font-size:14px;margin:0 0 6px}
+.lot-hint{color:var(--muted,#a1a1b3);font-size:12px;margin:0 0 4px}
+.lot-row{display:grid;grid-template-columns:56px minmax(0,1fr) 44px 44px;gap:8px;align-items:center;background:var(--surface,#15151f);border:1px solid var(--line,#282836);border-radius:16px;padding:8px;margin:8px 0}
+.lot-row.excluded{opacity:.38}
+.lot-ph{position:relative;width:56px;height:56px}
+.lot-ph img{width:56px;height:56px;border-radius:10px;object-fit:cover;display:block}
+.lot-ph .lot-init{width:56px;height:56px;border-radius:10px;background:#262633;color:#f4f4f8;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.lot-row .playbtn{position:static;width:44px;height:44px;flex:none}
+.lot-txt{min-width:0;cursor:pointer;text-align:left;background:none;border:0;padding:0;font-family:inherit;color:inherit}
+.lot-txt b{display:block;font-size:15px;line-height:1.25;color:var(--ink,#f4f4f8);overflow-wrap:anywhere}
+.lot-txt span{display:block;font-size:12.5px;line-height:1.35;color:var(--muted,#a1a1b3);margin-top:2px;overflow-wrap:anywhere}
+.lot-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.lot-badge{font-size:11px;font-weight:700;border:1px solid var(--line,#282836);border-radius:999px;padding:1px 7px;color:var(--muted,#a1a1b3)}
+.lot-badge.ex{color:#fbbf24;border-color:#713f12}
+.lot-solo-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line,#282836);background:none;color:var(--muted,#a1a1b3);font-size:18px;cursor:pointer}
+.lot-solo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:-2px 0 8px}
+.lot-solo button{min-height:44px;border-radius:12px;border:1px solid var(--line,#282836);background:var(--surface,#15151f);color:var(--ink,#f4f4f8);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.lot-votes{max-width:560px;width:100%;margin:10px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lot-votes button{min-height:56px;border-radius:16px;border:1px solid var(--line,#282836);background:var(--surface,#15151f);color:var(--ink,#f4f4f8);font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
+.lot-votes button:disabled{opacity:.35;cursor:default}
+.lot-votes .lv-keep{background:var(--ok-bg,#123524);color:var(--ok,#4ade80)}
+.lot-votes .lv-mid{background:var(--warn-bg,#4a3208);color:var(--warn,#fbbf24)}
+.lot-votes .lv-done{background:var(--info-bg,#12334d);color:var(--info,#38bdf8)}
+.lot-votes .lv-drop{background:var(--bad-bg,#4d1616);color:var(--bad,#f87171)}
+.lot-votes button.armed{background:#7f1d1d;border-color:#f87171;color:#fff}
+.lot-foot{max-width:560px;width:100%;margin:8px auto 0;display:flex;gap:8px}
+.lot-foot button{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line,#282836);background:none;color:var(--muted,#a1a1b3);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.lot-undo{max-width:560px;width:100%;margin:8px auto 0;display:flex;align-items:center;gap:10px;background:#123524;border:1px solid #1f5c3d;border-radius:14px;padding:10px 12px;color:#d1fae5;font-size:14px;font-weight:700}
+.lot-undo button{margin-left:auto;min-height:44px;border-radius:10px;border:0;background:#d1fae5;color:#052e1b;font-weight:800;padding:0 14px;cursor:pointer;font-family:inherit}
+.lot-recap{text-align:center;padding:32px 8px}
+.lot-recap .big{font-size:52px;line-height:1}
+.lot-recap h2{font-size:28px;margin:10px 0 4px;color:var(--ink,#f4f4f8)}
+.lot-recap p{color:var(--muted,#a1a1b3);font-size:15px;line-height:1.6}
 </style></head><body>
 <header>
   <div class="head-row">
@@ -626,7 +674,7 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 <div id="avisCount"></div><div id="avisStatus"></div>
 <details class="actions help"><summary>ℹ️ Comment ça marche</summary>
 <p>⚡ <button class="chip" id="triageBtn" onclick="toggleTriage()">⚡ Trier vite</button> <button class="chip" id="swipeBtn" onclick="openSwipe(10)">⚡ Session de 10 cartes</button></p>
-<p>Vote = envoyé tout seul · re-clic = annuler · annulation visible 7 s après un vote en grille · ⭐ étoile sur la photo = tes favoris · ▶ play sur les pochettes musique = extrait officiel Apple 30 s (12 titres) · 🎵 bouton Musico direct.<br>❤️ J'aime = info aimée · 😐 Moyen = peu utile / répété, regroupé en fin · 🗑 Supprimer = sert à rien · ✅ Fait = traité.</p></details>
+<p>Vote = envoyé tout seul · re-clic = annuler · annulation visible 7 s après un vote en grille · ⭐ étoile sur la photo = tes favoris · ▶ play sur les pochettes musique = extrait officiel Apple 30 s (13 titres) · 🎵 bouton Musico direct · 🧺 Tri par lots : 1 tap vote tout un lot.<br>❤️ J'aime = info aimée · 😐 Moyen = peu utile / répété, regroupé en fin · 🗑 Supprimer = sert à rien · ✅ Fait = traité.</p></details>
 <div id="prompts"></div>
 </main>
 <footer>673 favoris (exports 19 + 27 décembre 2026), 76 nouveaux analysés, commentaires non récupérés. Bouton TikTok sur les 43 cartes.</footer>
@@ -639,6 +687,7 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 <div id="mini" aria-live="polite"></div>
 <div id="snack" role="status" aria-live="polite"><span id="snackTxt"></span><button onclick="undoGrid()">↩ Annuler</button></div>
 <div id="swipe" role="dialog" aria-modal="true" aria-label="Session de tri"></div>
+<div id="lots" role="dialog" aria-modal="true" aria-label="Tri par lots"></div>
 <div id="detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
   <article class="detail-sheet">
     <button type="button" class="detail-x" data-close aria-label="Fermer le détail">✕</button>
@@ -1381,6 +1430,7 @@ function syncTour3(){
   $('progressTxt').textContent=done+'/'+DATA.items.length+' triées · reste '+rest;
   $('progressFill').style.width=Math.round(done/DATA.items.length*100)+'%';
   $('ctaSession').textContent=rest?('⚡ '+Math.min(10,rest)):'⭐';
+  if(typeof updateLotsBtn==='function')updateLotsBtn();
   const q=$('q').value.trim();
   const filtered=!!q||cat!=='tout'||$('verdict').value!=='tout'||showHidden;
   $('clearFilters').classList.toggle('on',filtered);
@@ -1955,6 +2005,7 @@ function renderToday(){
       +(st.titles.length?st.titles.length+' d\u00e9cisions. C\'est tout pour aujourd\'hui.'
                         :'Tout est tri\u00e9. Rien ne t\'attend.')
       +'</p><button type="button" data-td-fav>\u2b50 Voir mes favoris</button>'
+      +(typeof lotsBtnHtml==='function'?lotsBtnHtml():'')
       +(rest?'<button type="button" class="ghost" data-td-more>\u26a1 Encore 10 si tu veux</button>':'')
       +restBtn+'</div>';
     return;
@@ -1968,6 +2019,7 @@ function renderToday(){
     +'<div class="td-h">'+st.titles.length+' d\u00e9cisions.</div>'
     +'<p class="td-sub">Puis t\'es libre. ~2 min.</p>'
     +'<div class="td-dots">'+dots+'<span>'+n+' sur '+st.titles.length+'</span></div>'
+    +(typeof lotsBtnHtml==='function'?lotsBtnHtml():'')
     +'<article class="td-card"><div class="td-ph">'
     +(i.img?'<img src="'+esc(i.img)+'" alt="'+esc(i.title)+'" class="'+(i.fit?'fit-contain':'')+'">'
            :'<div class="noimg" style="background:linear-gradient(135deg,'+i.color+'33,#14141d)">'
@@ -2008,5 +2060,115 @@ var _renderTodayWrap=render;
 render=function(){_renderTodayWrap();renderToday()};
 renderToday();
 })();
+</script>
+
+<script>
+/* passage 2026-12-28 02h : Tri par lots — 21 cartes -> 6 décisions, aucun vote suggéré */
+const LOT_RULES=[
+ {id:'son-muse',label:'🎵 Déjà dans ta playlist « muse »',sub:'Sons déjà dans Musico — ▶ extrait Apple 30 s sur chaque ligne',test:i=>i.cat==='musique-musico'&&i.musico&&i.musico.dansMusico&&i.musico.playlistMuse},
+ {id:'alerte-faux',label:'⚠️ Alertes : verdict faux',sub:'Verdict faux dans tes fiches',test:i=>i.verdict==='faux'},
+ {id:'son-doute',label:'🎵 Sons pas encore dans Musico',sub:'Pas ajoutés à Musico, à confirmer à l\'écoute',test:i=>i.cat==='musique-musico'},
+ {id:'nouveau-prouve',label:'🆕 Nouveautés prouvées',sub:'Nouveaux favoris, verdict prouvé',test:i=>!!i.nouveau&&i.verdict==='prouvé'},
+ {id:'info-prouve',label:'✅ Infos prouvées',sub:'Verdict prouvé dans tes fiches',test:i=>i.verdict==='prouvé'},
+ {id:'info-doute',label:'❓ Infos douteuses',sub:'Verdict douteux : à tester avant de garder',test:i=>i.verdict==='douteux'},
+ {id:'reste',label:'🃏 À décider',sub:'',test:()=>true}];
+let lotSkipped=new Set(),lotExcluded=new Set(),lotArm=null,lotLast=null,lotStats=null,lotSoloOpen=null,lotTotal=0,lotDoneCount=0;
+function buildLots(){
+  const rest=DATA.items.filter(i=>!avisOf(i)&&!faitOf(i)&&!lotSkipped.has(i.title));
+  const lots=LOT_RULES.map(r=>({rule:r,items:rest.filter(i=>LOT_RULES.find(x=>x.test(i))===r).sort((a,b)=>((b.rep||0)-(a.rep||0))||(b.score-a.score))})).filter(l=>l.items.length);
+  const solos=lots.filter(l=>l.items.length===1),multi=lots.filter(l=>l.items.length>1);
+  if(solos.length)multi.push({rule:{id:'solo',label:'🃏 À décider une par une',sub:'Lots d\'une seule carte — vote carte par carte avec ⋯'},items:solos.flatMap(l=>l.items),solo:true});
+  return multi;
+}
+function lotsBtnHtml(){
+  const keep=lotSkipped;lotSkipped=new Set();
+  const n=DATA.items.filter(i=>!avisOf(i)&&!faitOf(i)).length,lots=buildLots();
+  lotSkipped=keep;
+  const decisions=lots.reduce((a,l)=>a+(l.solo?l.items.length:1),0);
+  const show=n>=4&&decisions>=2&&decisions<n;
+  const td=document.getElementById('today');if(td)td.classList.toggle('has-lots',show);
+  return show?'<button type="button" id="lotsBtn" onclick="openLots()">🧺 Tri par lots<span>'+n+' cartes → '+decisions+' décisions ›</span></button>':'';
+}
+function updateLotsBtn(){/* bouton injecté par renderToday via lotsBtnHtml */}
+function openLots(){if(typeof chain!=='undefined'&&chain.on)chainStop();
+  lotSkipped=new Set();lotExcluded=new Set();lotArm=null;lotLast=null;lotSoloOpen=null;
+  lotStats={aime:0,moyen:0,supprimer:0,fait:0};lotDoneCount=0;lotTotal=buildLots().length;
+  document.body.style.overflow='hidden';$('lots').classList.add('open');renderLot();}
+function closeLots(){lotSkipped=new Set();lotExcluded=new Set();lotArm=null;lotSoloOpen=null;$('lots').classList.remove('open');$('lots').innerHTML='';
+  document.body.style.overflow='';render();}
+function lotVote(v){const lot=buildLots()[0];if(!lot||lot.solo)return;
+  const items=lot.items.filter(i=>!lotExcluded.has(i.title));if(!items.length)return;
+  if(v==='supprimer'&&lotArm!=='supprimer'){lotArm='supprimer';renderLot();
+    setTimeout(()=>{if(lotArm==='supprimer'){lotArm=null;if($('lots').classList.contains('open'))renderLot()}},4000);return;}
+  lotArm=null;lotSoloOpen=null;
+  lotLast={v:v,prev:items.map(i=>({t:i.title,prev:avisOf(i)}))};
+  lot.items.filter(i=>lotExcluded.has(i.title)).forEach(i=>lotSkipped.add(i.title));
+  lotExcluded=new Set();lotStats[v]+=items.length;lotDoneCount++;
+  items.forEach(i=>setAvis(i.title,v));
+  renderLot();}
+function lotUndo(){if(!lotLast)return;const l=lotLast;lotLast=null;lotStats[l.v]-=l.prev.length;lotDoneCount=Math.max(0,lotDoneCount-1);
+  lotExcluded=new Set();l.prev.forEach(p=>setAvis(p.t,l.v==='fait'?'fait':(p.prev||l.v)));renderLot();}
+function lotPass(){const lot=buildLots()[0];if(!lot)return;
+  lot.items.forEach(i=>lotSkipped.add(i.title));lotExcluded=new Set();lotLast=null;lotArm=null;lotSoloOpen=null;lotDoneCount++;renderLot();}
+function lotToggle(t){lotExcluded.has(t)?lotExcluded.delete(t):lotExcluded.add(t);renderLot();}
+function lotSolo(t,v){voteGrid(t,v);lotSoloOpen=null;lotStats[v]++;renderLot();}
+function lotReviewSkipped(){lotSkipped=new Set();lotExcluded=new Set();lotLast=null;lotTotal=buildLots().length;lotDoneCount=0;renderLot();}
+const lotQ=t=>"'"+String(t).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
+function lotRow(i,solo){
+  const ex=lotExcluded.has(i.title);
+  const badges=[i.verdict?'verdict '+i.verdict:'',i.rep?'×'+i.rep:'',i.nouveau?'🆕 nouveau':'',(i.cat==='musique-musico'&&!(i.musico&&i.musico.previewUrl))?'pas d\'extrait':'',ex?'exclue du lot':''].filter(Boolean)
+    .map(b=>'<span class="lot-badge'+(b==='exclue du lot'?' ex':'')+'">'+esc(b)+'</span>').join('');
+  const ph=i.img?'<img src="'+esc(i.img)+'" alt="'+esc(i.imgAlt||i.title)+'" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;lot-init&quot;>'+esc(i.initials||'?')+'</div>\'">'
+    :'<div class="lot-init">'+esc(i.initials||'?')+'</div>';
+  let s='<div class="lot-row'+(ex?' excluded':'')+'">'
+    +'<div class="lot-ph">'+ph+'</div>'
+    +(i.musico&&i.musico.previewUrl?playBtn(i):'<span></span>')
+    +'<button type="button" class="lot-txt" onclick="lotToggle('+lotQ(i.title)+')" aria-label="'+(ex?'Réinclure ':'Exclure ')+esc(i.title)+' du lot"><b>'+esc(i.title)+'</b><span>'+esc(i.summary||'')+'</span><span class="lot-badges">'+badges+'</span></button>'
+    +'<button type="button" class="lot-solo-btn" onclick="lotSoloOpen=lotSoloOpen==='+lotQ(i.title)+'?null:'+lotQ(i.title)+';renderLot()" aria-label="Voter seulement '+esc(i.title)+'">⋯</button></div>';
+  if(lotSoloOpen===i.title){
+    s+='<div class="lot-solo">'
+      +'<button onclick="lotSolo('+lotQ(i.title)+',\'aime\')">❤️ J\'aime</button>'
+      +'<button onclick="lotSolo('+lotQ(i.title)+',\'moyen\')">😐 Moyen</button>'
+      +'<button onclick="lotSolo('+lotQ(i.title)+',\'fait\')">✅ Fait</button>'
+      +'<button onclick="lotSolo('+lotQ(i.title)+',\'supprimer\')">🗑 Supprimer</button></div>';
+  }
+  return s;
+}
+function renderLot(){
+  const el=$('lots');if(!el.classList.contains('open'))return;
+  const lots=buildLots(),lot=lots[0];
+  const restN=DATA.items.filter(i=>!avisOf(i)&&!faitOf(i)).length;
+  const undo=lotLast?'<div class="lot-undo"><span>'+({aime:'❤️',moyen:'😐',supprimer:'🗑',fait:'✅'}[lotLast.v])+' '+lotLast.prev.length+' carte'+(lotLast.prev.length>1?'s':'')+' votée'+(lotLast.prev.length>1?'s':'')+' en lot</span><button onclick="lotUndo()">↩ Annuler le lot</button></div>':'';
+  if(!lot){
+    const st=lotStats||{aime:0,moyen:0,supprimer:0,fait:0};
+    const voted=st.aime+st.moyen+st.supprimer+st.fait;
+    el.innerHTML='<div class="lot-head"><span class="lot-prog">Tri par lots terminé</span><button class="lot-x" onclick="closeLots()" aria-label="Fermer">✕</button></div>'
+      +'<div class="lot-scroll"><div class="lot-recap"><div class="big">🎉</div><h2>'+(voted?voted+' carte'+(voted>1?'s':'')+' triée'+(voted>1?'s':''):'Rien de voté')+'</h2>'
+      +'<p>❤️ '+st.aime+' gardées · 😐 '+st.moyen+' moyennes · ✅ '+st.fait+' faites · 🗑 '+st.supprimer+' supprimées<br>'
+      +(lotSkipped.size?lotSkipped.size+' mise'+(lotSkipped.size>1?'s':'')+' de côté · ':'')+'reste '+restN+' à trier au total</p></div></div>'
+      +undo
+      +'<div class="lot-foot">'+(lotSkipped.size?'<button onclick="lotReviewSkipped()">↩ Revoir les mises de côté ('+lotSkipped.size+')</button>':'')
+      +'<button onclick="closeLots()">Fermer</button></div>';
+    return;
+  }
+  const included=lot.items.filter(i=>!lotExcluded.has(i.title)).length;
+  const pos=Math.min(lotDoneCount+1,Math.max(lotTotal,1));
+  const dis=(lot.solo||!included)?' disabled':'';
+  el.innerHTML='<div class="lot-head"><span class="lot-prog">🧺 Lot '+pos+'/'+Math.max(lotTotal,lots.length)+' · reste '+restN+' cartes</span><button class="lot-x" onclick="closeLots()" aria-label="Fermer">✕</button></div>'
+    +'<div class="lot-bar"><i style="width:'+Math.round((lotDoneCount/Math.max(lotTotal,1))*100)+'%"></i></div>'
+    +'<div class="lot-scroll"><div class="lot-title">'+esc(lot.rule.label)+'</div>'
+    +(lot.rule.sub?'<p class="lot-sub">'+esc(lot.rule.sub)+'</p>':'')
+    +(lot.solo?'':'<p class="lot-hint">Touche une carte pour l\'exclure du lot · ⋯ pour voter une seule carte</p>')
+    +lot.items.map(i=>lotRow(i,lot.solo)).join('')+'</div>'
+    +undo
+    +'<div class="lot-votes">'
+    +'<button class="lv-keep"'+dis+' onclick="lotVote(\'aime\')">❤️ Garder les '+included+'</button>'
+    +'<button class="lv-mid"'+dis+' onclick="lotVote(\'moyen\')">😐 Moyen les '+included+'</button>'
+    +'<button class="lv-done"'+dis+' onclick="lotVote(\'fait\')">✅ Fait les '+included+'</button>'
+    +'<button class="lv-drop'+(lotArm==='supprimer'?' armed':'')+'"'+dis+' onclick="lotVote(\'supprimer\')">'+(lotArm==='supprimer'?'🗑 Confirmer : supprimer les '+included+' ?':'🗑 Supprimer les '+included)+'</button>'
+    +'</div><div class="lot-foot"><button onclick="lotPass()">⏭ Passer ce lot</button><button onclick="closeLots()">Fermer</button></div>';
+}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#snack button'))setTimeout(function(){if($('lots').classList.contains('open'))renderLot()},50)});
+if(typeof render==='function')render();
 </script>
 </body></html>
