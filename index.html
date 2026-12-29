@@ -117,7 +117,6 @@ img{max-width:100%}
 .playbtn:active{transform:scale(.92)}.playbtn svg{width:24px;height:24px;fill:currentColor}
 .playbtn .ic-pause{display:none}.playbtn.playing{background:#f472b6;color:#14060f;}
 .playbtn.playing .ic-play{display:none}.playbtn.playing .ic-pause{display:block}
-}
 .playbtn.loading svg{display:none}.playbtn.loading::after{content:'';width:22px;height:22px;border-radius:50%;border:3px solid rgba(0,0,0,.2);border-top-color:#0a0a0f;animation:pspin .7s linear infinite}
 @keyframes pspin{to{transform:rotate(360deg)}}
 .card.now-playing,.tcard.now-playing{border-color:#f472b6!important;box-shadow:0 0 0 1px #f472b6}
@@ -848,11 +847,35 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 .dv-ok:disabled{opacity:.4}
 .dv-undo{width:100%;min-height:52px;border-radius:16px;border:1px solid #4ade80;background:transparent;color:#4ade80;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:12px}
 </style>
+<style id="garde-css">
+#garde{margin:14px 0}
+.ge-entry{width:100%;text-align:left;border:1px solid #2e5e46;background:linear-gradient(135deg,#10231a,#14141d);color:#f4f4f8;border-radius:20px;padding:16px;cursor:pointer;min-height:72px}
+.ge-entry b{font-size:19px;display:block}.ge-entry span{color:#a7c9b5;font-size:14px}
+#geSheet{position:fixed;inset:0;z-index:90;background:#0a0a0f;color:#f4f4f8;overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box}
+#geSheet[hidden]{display:none}
+.ge-top{display:flex;align-items:center;gap:10px}.ge-top h2{flex:1;font-size:23px;margin:0;line-height:1.15}
+.ge-x{width:48px;height:48px;flex:0 0 48px;border-radius:50%;border:1px solid #44445e;background:#14141d;color:#fff;font-size:20px;cursor:pointer}
+.ge-sub{color:#a1a1b3;font-size:14px;margin:6px 0 12px;line-height:1.4}
+.ge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ge-tile{position:relative;border:2px solid #262633;background:#14141d;color:#f4f4f8;border-radius:16px;padding:0;overflow:hidden;cursor:pointer;text-align:left;min-width:0}
+.ge-tile img,.ge-ph{width:100%;height:104px;object-fit:cover;display:block;background:#1e1e2b}
+.ge-ph{display:flex;align-items:center;justify-content:center;font-size:34px}
+.ge-tile .gt{display:block;font-size:13px;font-weight:650;line-height:1.25;padding:7px 8px 9px;min-height:34px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ge-tile .gv{position:absolute;left:6px;bottom:52px;font-size:10px;font-weight:800;background:rgba(10,10,15,.82);border-radius:999px;padding:2px 7px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ge-check{position:absolute;top:6px;left:6px;width:34px;height:34px;border-radius:50%;background:#22c55e;color:#04150a;font-size:20px;font-weight:900;display:none;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.ge-tile.sel{border-color:#22c55e}.ge-tile.sel .ge-check{display:flex}
+.ge-info{position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(10,10,15,.55);color:#fff;font-size:17px;cursor:pointer}
+.ge-foot{position:sticky;bottom:0;background:#0a0a0f;padding:12px 0 calc(4px + env(safe-area-inset-bottom))}
+.ge-ok{width:100%;min-height:58px;border:0;border-radius:16px;background:#f4f4f8;color:#0a0a0f;font-size:16px;font-weight:800;cursor:pointer;padding:10px}
+.ge-ok.arm{background:#fbbf24}
+.ge-pass{width:100%;min-height:48px;border:0;background:transparent;color:#a1a1b3;font-size:15px;cursor:pointer}
+.ge-undo{width:100%;min-height:52px;border-radius:16px;border:1px solid #4ade80;background:transparent;color:#4ade80;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
+</style>
 </head><body>
 <header>
   <div class="head-row">
     <h1>Favoris TikTok</h1>
-    <div id="progress"><span id="progressTxt">22/50 triées · reste 28</span><div id="progressBar"><i id="progressFill"></i></div></div>
+    <div id="progress"><span id="progressTxt">22/51 triées · reste 29</span><div id="progressBar"><i id="progressFill"></i></div></div>
     <button type="button" id="ctaSession" aria-label="Session de tri de 10 cartes">⚡ 10</button>
   </div>
   <div class="stats" id="stats"></div>
@@ -861,6 +884,7 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 <section id="today" aria-label="Aujourd'hui : 3 décisions"></section>
 <div id="guidee"></div>
 <div id="devine"></div>
+<div id="garde"></div>
 <section id="hero" aria-label="Prochaine carte à trier"></section>
 <div class="bar"><div class="bar-in">
 <input type="search" id="q" placeholder="🔍 Rechercher…" aria-label="Rechercher">
@@ -3016,7 +3040,7 @@ function devineRow(r){
   var badge=r.avis==='aime'?'\u2764\uFE0F J\u2019aime':'\uD83D\uDE10 Moyen';
   return '<div class="dv-row'+(off?' off':'')+'">'
     +(r.i.img?'<img src="'+esc(r.i.img)+'" alt="">':'')
-    +'<span class="t">'+esc(r.i.title)+'</span><span class="badge">'+badge+' pr\u00e9dit</span>'
+    +'<span class="t">'+esc(r.i.title)+'</span><span class="badge">'+badge+'</span>'
     +'<button type="button" class="dv-out" data-devine-out="'+esc(r.i.title)+'">'+(off?'Remettre':'Sortir')+'</button></div>';
 }
 function renderDevine(){
@@ -3053,5 +3077,85 @@ document.addEventListener('click',function(e){
 });
 if(typeof renderToday==='function'){var _renderTodayDevine=renderToday;renderToday=function(){_renderTodayDevine();renderDevine()}}
 renderDevine();
+</script>
+<script>
+/* Passage 2026-12-29 23h : Garde l'essentiel — mosaique photo, selection positive.
+   Tapees = J'aime, non tapees = Moyen (jamais Supprimer), rien sans Valider, annulable. */
+var geSel=new Set(), geSkip=new Set(), geLast=[], geArm=false, geOpen=false;
+function gePool(){
+  var covered=new Set();
+  if(typeof devinePiles==='function'){devinePiles().piles.forEach(function(p){p.rows.forEach(function(r){covered.add(r.i.title)})})}
+  return DATA.items.filter(function(i){return !avisOf(i)&&!faitOf(i)&&i.cat!=='musique-musico'&&!covered.has(i.title)})
+    .sort(function(a,b){return a.cat<b.cat?-1:a.cat>b.cat?1:(b.score||0)-(a.score||0)});
+}
+function geScreen(){return gePool().filter(function(i){return !geSkip.has(i.title)}).slice(0,9)}
+function renderGarde(){
+  var el=document.getElementById('garde');if(!el)return;
+  if(typeof tab!=='undefined'&&tab!=='trier'){el.innerHTML='';return}
+  var n=gePool().length;
+  var undo=geLast.length?'<button type="button" class="ge-undo" data-ge-undo>\u21A9 Annuler Garde l\u2019essentiel ('+geLast.length+' votes)</button>':'';
+  if(n<2){el.innerHTML=undo;return}
+  var ecrans=Math.ceil(n/9);
+  el.innerHTML='<section id="garde-essentiel"><button type="button" class="ge-entry" data-ge-open><b>\uD83D\uDDBC\uFE0F Garde l\u2019essentiel</b>'
+    +'<span>'+n+' infos \u00b7 '+ecrans+' \u00e9cran'+(ecrans>1?'s':'')+' de 9 photos \u00b7 tape seulement tes pr\u00e9f\u00e9r\u00e9es, le reste passe en Moyen</span></button>'+undo+'</section>';
+}
+function geSheetEl(){
+  var sh=document.getElementById('geSheet');
+  if(!sh){sh=document.createElement('div');sh.id='geSheet';sh.hidden=true;sh.setAttribute('role','dialog');sh.setAttribute('aria-label','Garde l\u2019essentiel');document.body.appendChild(sh)}
+  return sh;
+}
+function renderGeSheet(){
+  var sh=geSheetEl();if(!geOpen){sh.hidden=true;return}
+  var pool=gePool(), scr=geScreen();
+  if(!scr.length){geOpen=false;sh.hidden=true;renderGarde();return}
+  var totalEcrans=Math.max(1,Math.ceil(pool.length/9));
+  var sel=scr.filter(function(i){return geSel.has(i.title)}).length;
+  var verdict={prouve:'\u2705 Prouv\u00e9','prouv\u00e9':'\u2705 Prouv\u00e9',douteux:'\u26A0\uFE0F Douteux',faux:'\u274C Faux'};
+  var tiles=scr.map(function(i){
+    var on=geSel.has(i.title);
+    return '<div class="ge-tile'+(on?' sel':'')+'" role="button" tabindex="0" aria-pressed="'+on+'" data-ge-tile="'+esc(i.title)+'">'
+      +(i.img?'<img src="'+esc(i.img)+'" alt="" loading="lazy">':'<span class="ge-ph">'+esc(i.emoji||'\u2139\uFE0F')+'</span>')
+      +'<span class="ge-check">\u2713</span>'
+      +'<button type="button" class="ge-info" data-ge-info="'+esc(i.title)+'" aria-label="D\u00e9tail '+esc(i.title)+'">\u24D8</button>'
+      +'<span class="gv">'+esc(verdict[i.verdict]||i.verdict||'')+'</span>'
+      +'<span class="gt">'+esc(i.title)+'</span></div>';
+  }).join('');
+  var label=geArm?('Confirmer : les '+scr.length+' en Moyen ?')
+    :(sel===scr.length?'Tout garder ('+scr.length+' J\u2019aime)':('Valider \u00b7 '+sel+' gard\u00e9e'+(sel>1?'s':'')+' \u00b7 '+(scr.length-sel)+' Moyen'));
+  sh.innerHTML='<div class="ge-top"><button type="button" class="ge-x" data-ge-close aria-label="Fermer">\u2715</button>'
+    +'<h2>Garde l\u2019essentiel</h2><span>'+pool.length+' restantes</span></div>'
+    +'<p class="ge-sub">Tape celles que tu veux garder (\u2764\uFE0F). Les autres passeront en Moyen (\uD83D\uDE10), jamais supprim\u00e9es. \u24D8 = d\u00e9tail sans s\u00e9lectionner.</p>'
+    +'<div class="ge-grid">'+tiles+'</div>'
+    +'<div class="ge-foot"><button type="button" class="ge-ok'+(geArm?' arm':'')+'" data-ge-ok>'+label+'</button>'
+    +'<button type="button" class="ge-pass" data-ge-pass>Passer cet \u00e9cran (aucun vote)</button></div>';
+  sh.hidden=false;sh.scrollTop=0;
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest)return;
+  if(e.target.closest('[data-ge-open]')){geOpen=true;geArm=false;renderGeSheet();return}
+  if(e.target.closest('[data-ge-close]')){geOpen=false;renderGeSheet();renderGarde();return}
+  var info=e.target.closest('[data-ge-info]');
+  if(info){e.stopPropagation();if(typeof openDetail==='function')openDetail(info.getAttribute('data-ge-info'),info);return}
+  var tile=e.target.closest('[data-ge-tile]');
+  if(tile&&geOpen){var t=tile.getAttribute('data-ge-tile');geSel.has(t)?geSel.delete(t):geSel.add(t);geArm=false;renderGeSheet();return}
+  if(e.target.closest('[data-ge-pass]')){geScreen().forEach(function(i){geSkip.add(i.title)});geArm=false;renderGeSheet();return}
+  if(e.target.closest('[data-ge-undo]')){
+    var l=geLast;geLast=[];
+    l.forEach(function(x){var i=DATA.items.find(function(y){return y.title===x.t});if(i&&avisOf(i)===x.v)setAvis(x.t,x.v)});
+    renderGarde();return;
+  }
+  if(e.target.closest('[data-ge-ok]')){
+    var scr=geScreen();if(!scr.length)return;
+    var sel=scr.filter(function(i){return geSel.has(i.title)}).length;
+    if(sel===0&&!geArm){geArm=true;renderGeSheet();return}
+    geArm=false;
+    var batch=scr.map(function(i){return {t:i.title,v:geSel.has(i.title)?'aime':'moyen'}});
+    geLast=geLast.concat(batch);
+    batch.forEach(function(x){geSel.delete(x.t);setAvis(x.t,x.v)});
+    renderGeSheet();renderGarde();
+  }
+});
+if(typeof renderToday==='function'){var _renderTodayGarde=renderToday;renderToday=function(){_renderTodayGarde();renderGarde()}}
+renderGarde();
 </script>
 </body></html>
