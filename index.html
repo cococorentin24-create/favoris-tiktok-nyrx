@@ -1002,6 +1002,37 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 .lg-foot-in{max-width:640px;margin:0 auto}
 .lg-valid{width:100%;min-height:58px;border:0;border-radius:16px;background:#f4f4f8;color:#0a0a0f;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
 </style>
+<style id="paquet-css">
+#paquet{margin:14px 0}
+.pq-entry{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid #7c2d12;background:linear-gradient(135deg,#2a1503,#14141d);color:#f4f4f8;border-radius:20px;padding:12px;cursor:pointer;min-height:64px;box-sizing:border-box;font-family:inherit}
+.pq-entry b{font-size:18px;display:block}.pq-entry span{color:#fed7aa;font-size:13.5px;line-height:1.35}
+.pq-undo{width:100%;min-height:48px;border-radius:14px;border:1px solid #fbbf24;background:transparent;color:#fbbf24;font-size:15px;font-weight:700;cursor:pointer;margin-top:9px;font-family:inherit}
+#pqSheet{position:fixed;inset:0;z-index:99;background:#0a0a0f;color:#f4f4f8;overflow-y:auto;box-sizing:border-box}
+#pqSheet[hidden]{display:none}
+.pq-wrap{padding:calc(12px + env(safe-area-inset-top)) 12px calc(210px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;box-sizing:border-box}
+.pq-top{display:flex;align-items:center;gap:10px}
+.pq-x{width:48px;height:48px;flex:0 0 48px;border-radius:14px;border:1px solid #33334a;background:#1e1e2b;color:#fff;font-size:19px;cursor:pointer}
+.pq-count{color:#a1a1b3;font-size:13.5px}
+.pq-q{font-size:26px;margin:14px 0 4px;line-height:1.15}
+.pq-sub{color:#a1a1b3;font-size:14px;margin:0 0 12px;line-height:1.45}
+.pq-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pq-tile{position:relative;border:2px solid #fb923c;border-radius:14px;overflow:hidden;background:#14141d;cursor:pointer;padding:0;font-family:inherit;text-align:left;box-sizing:border-box;min-height:48px}
+.pq-tile img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.pq-tile .pq-ph{width:100%;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;font-size:34px;background:#1e1e2b}
+.pq-tile.excl{border-color:#33334a}
+.pq-tile.excl img,.pq-tile.excl .pq-ph{filter:grayscale(.85) brightness(.5)}
+.pq-mark{position:absolute;top:4px;left:4px;font-size:12px;font-weight:800;background:rgba(10,10,15,.82);color:#fed7aa;border-radius:8px;padding:2px 6px}
+.pq-info{position:absolute;top:2px;right:2px;width:40px;height:40px;border:0;border-radius:10px;background:rgba(10,10,15,.78);color:#fff;font-size:16px;cursor:pointer}
+.pq-name{display:block;color:#f4f4f8;font-size:12px;font-weight:700;line-height:1.3;padding:5px 6px;min-height:31px}
+.pq-skip{width:100%;min-height:52px;border-radius:14px;border:1px solid #33334a;background:transparent;color:#a1a1b3;font-size:15px;font-weight:700;cursor:pointer;margin-top:12px;font-family:inherit}
+.pq-foot{position:fixed;left:0;right:0;bottom:0;z-index:100;background:rgba(10,10,15,.97);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}
+.pq-foot-in{max-width:640px;margin:0 auto}
+.pq-votes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pq-votes button{min-height:62px;border-radius:16px;border:1px solid #33334a;background:#1e1e2b;color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;padding:6px 2px}
+.pq-votes button small{display:block;font-size:11.5px;font-weight:600;color:#a1a1b3;margin-top:2px}
+.pq-votes button:disabled{opacity:.4}
+.pq-note{color:#a1a1b3;font-size:12.5px;text-align:center;margin:8px 0 0}
+</style>
 </head><body>
 <header>
   <div class="head-row">
@@ -1020,6 +1051,7 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 <div id="tableau"></div>
 <div id="unsurtrois"></div>
 <div id="laligne"></div>
+<div id="paquet"></div>
 <section id="hero" aria-label="Prochaine carte à trier"></section>
 <div class="bar"><div class="bar-in">
 <input type="search" id="q" placeholder="🔍 Rechercher…" aria-label="Rechercher">
@@ -1038,7 +1070,7 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 <div id="avisCount"></div><div id="avisStatus"></div>
 <details class="actions help"><summary>ℹ️ Comment ça marche</summary>
 <p>⚡ <button class="chip" id="triageBtn" onclick="toggleTriage()">⚡ Trier vite</button> <button class="chip" id="swipeBtn" onclick="openSwipe(10)">⚡ Session de 10 cartes</button></p>
-<p>Vote = envoyé tout seul · re-clic = annuler · annulation visible 7 s après un vote en grille · ⭐ étoile sur la photo = tes favoris · ▶ play sur les pochettes musique = extrait officiel Apple 30 s (14 titres) · 🎵 bouton Musico direct · 📍 sur chaque musique : choisis où la mettre (Musico muse / Spotify Gta 6 / autre playlist), envoyé tout seul · 🧺 Tri par lots : 1 tap vote tout un lot · 🚧 Plafond 9 : jamais plus de 9 cartes devant toi, le reste en réserve comptée. · ▶ Session guidée : 10 décisions une par une · 🧠 Devine : piles prédites à valider · 🖼️ Garde l’essentiel : tape tes préférées sur 9 photos · ⏱️ Chrono du regard : défile les photos, celles qui te retiennent passent en ❤️, tu corriges avant de valider. · 🧩 Mon tableau : 4 cases (Windows, IA, Musique, Business) remplies par tes aimés, tape une candidate pour compléter une case, puis copie tes 4 prochains pas · 🎯 Aujourd'hui : 3 décisions · ⚔️ Duel : 2 photos, tu choisis · 🎬 Mode Action : une info à faire · 📻 Radio muse : tes sons en continu. · 🏆 1 sur 3 : tape ta préférée parmi 3 photos, les 2 autres passent en Moyen, tout le reste se trie en ~10 taps · ✂️ La ligne : tu choisis combien tu gardes (3, 5 ou 9), la ligne coupe les photos, tape une photo pour la faire basculer, 1 tap valide tout<br>❤️ J'aime = info aimée · 😐 Moyen = peu utile / répété, regroupé en fin · 🗑 Supprimer = sert à rien · ✅ Fait = traité.</p></details>
+<p>Vote = envoyé tout seul · re-clic = annuler · annulation visible 7 s après un vote en grille · ⭐ étoile sur la photo = tes favoris · ▶ play sur les pochettes musique = extrait officiel Apple 30 s (14 titres) · 🎵 bouton Musico direct · 📍 sur chaque musique : choisis où la mettre (Musico muse / Spotify Gta 6 / autre playlist), envoyé tout seul · 🧺 Tri par lots : 1 tap vote tout un lot · 🚧 Plafond 9 : jamais plus de 9 cartes devant toi, le reste en réserve comptée. · ▶ Session guidée : 10 décisions une par une · 🧠 Devine : piles prédites à valider · 🖼️ Garde l’essentiel : tape tes préférées sur 9 photos · ⏱️ Chrono du regard : défile les photos, celles qui te retiennent passent en ❤️, tu corriges avant de valider. · 🧩 Mon tableau : 4 cases (Windows, IA, Musique, Business) remplies par tes aimés, tape une candidate pour compléter une case, puis copie tes 4 prochains pas · 🎯 Aujourd'hui : 3 décisions · ⚔️ Duel : 2 photos, tu choisis · 🎬 Mode Action : une info à faire · 📻 Radio muse : tes sons en continu. · 🏆 1 sur 3 : tape ta préférée parmi 3 photos, les 2 autres passent en Moyen, tout le reste se trie en ~10 taps · ✂️ La ligne : tu choisis combien tu gardes (3, 5 ou 9), la ligne coupe les photos, tape une photo pour la faire basculer, 1 tap valide tout · 📦 Une règle, un paquet : les cartes restantes sont groupées (catégorie + verdict), tape les exceptions, puis 1 vote pour tout le paquet<br>❤️ J'aime = info aimée · 😐 Moyen = peu utile / répété, regroupé en fin · 🗑 Supprimer = sert à rien · ✅ Fait = traité.</p></details>
 <div id="prompts"></div>
 </main>
 <footer>673 favoris (exports 19 + 27 décembre 2026), 76 nouveaux analysés, commentaires non récupérés. Bouton TikTok sur les 51 cartes.</footer>
@@ -1189,7 +1221,7 @@ ${avisButtons(i)}<details><summary>Plus d'info</summary><div class="body"><p><st
 </div></article>`}).join(''):'<div class="empty">'+(tab==='favoris'?'⭐ Aucun favori pour l\'instant. Touche l\'étoile sur une photo, ou ❤️ J\'aime.':tab==='trier'?'✅ Tout est trié, rien en attente.':'Rien trouvé. Enlève un filtre.')+'</div>')+(grouped&&!showMoyen&&moyenCount?`<div class="sec"><h2>😐 Moyen (${moyenCount}) — replié</h2><p>Peu utile ou répété, regroupé ici pour ne pas encombrer.</p><p><button class="chip" onclick="toggleMoyen()">Voir les ${moyenCount} moyen</button></p></div>`:'');
 $('prompts').innerHTML=(tab!=='infos'?'':DATA.cats.filter(c=>c.prompt&&(cat==='tout'||cat===c.slug)).map(c=>`<details class="prompt"><summary>${c.emoji} Prompt — ${esc(c.name)}</summary><pre id="p-${c.slug}">${esc(c.prompt)}</pre><button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('p-${c.slug}').textContent);this.textContent='Copié ✅'">Copier le prompt</button></details>`).join(''))}
 
-let triageOn=false, triageLast=null;let triageSkip=new Set(JSON.parse(localStorage.getItem('triage-skip-v1')||'[]'));function triagePass(t){triageSkip.add(t);localStorage.setItem('triage-skip-v1',JSON.stringify([...triageSkip]));renderTriage()}function triageRevoir(){triageSkip.clear();localStorage.removeItem('triage-skip-v1');renderTriage()}
+let triageOn=false, triageLast=null;let triageSkip=new Set();try{triageSkip=new Set(JSON.parse(localStorage.getItem('triage-skip-v1')||'[]'))}catch(e){triageSkip=new Set()}function triagePass(t){triageSkip.add(t);localStorage.setItem('triage-skip-v1',JSON.stringify([...triageSkip]));renderTriage()}function triageRevoir(){triageSkip.clear();localStorage.removeItem('triage-skip-v1');renderTriage()}
 function toggleTriage(){triageOn=!triageOn;renderTriage();if(triageOn)document.getElementById('triage').scrollIntoView({behavior:'smooth'})}
 function triageNext(){const a=loadAvis();return DATA.items.filter(i=>!avisOf(i)&&!faitOf(i)&&!triageSkip.has(i.title)).sort((x,y)=>((y.rep||0)-(x.rep||0))||(y.score-x.score))}
 function triageVote(t,v){triageLast={t:t,v:v};setAvis(t,v)}
@@ -3986,5 +4018,157 @@ if(typeof renderToday==='function'){
   renderToday=function(){_renderTodayLg();renderLigne()};
 }
 renderLigne();
+</script>
+<script>
+/* Passage 2026-12-30 14h : Une règle, un paquet.
+   Les non-triées sont groupées par catégorie x verdict (données réelles).
+   Tape une carte = exception (reste non triée). 1 vote = tout le paquet.
+   Aucun vote deviné, annulation globale, votes via setAvis existant. */
+var pqOpen=false,pqExcl={},pqHist=[],pqSkip={};
+function pqPool(){return DATA.items.filter(function(i){return !avisOf(i)&&!faitOf(i)})}
+function pqPackets(){
+  var groups={},order=[];
+  pqPool().forEach(function(i){
+    var k=i.cat+'|'+i.verdict;
+    if(!groups[k]){groups[k]=[];order.push(k)}
+    groups[k].push(i);
+  });
+  var packs=[],singles=[];
+  order.forEach(function(k){
+    var g=groups[k];
+    if(g.length>=2)packs.push({key:k,label:g[0].catName+' · '+g[0].verdict,items:g});
+    else singles.push(g[0]);
+  });
+  var byVerdict={};
+  singles.forEach(function(i){
+    if(!byVerdict[i.verdict])byVerdict[i.verdict]=[];
+    byVerdict[i.verdict].push(i);
+  });
+  Object.keys(byVerdict).forEach(function(v){
+    packs.push({key:'isolees|'+v,label:'Isolées · '+v,items:byVerdict[v]});
+  });
+  packs.sort(function(a,b){return b.items.length-a.items.length});
+  return packs;
+}
+function pqCurrent(){
+  var packs=pqPackets();
+  var dispo=packs.filter(function(p){return !pqSkip[p.key]});
+  return {pack:dispo[0]||null,total:packs.length,restant:pqPool().length,
+          paquetsRestants:dispo.length};
+}
+function renderPaquet(){
+  var el=document.getElementById('paquet');if(!el)return;
+  if(typeof chFiltered==='function'&&chFiltered()){el.innerHTML='';return}
+  if(typeof tab!=='undefined'&&tab!=='trier'){el.innerHTML='';return}
+  var pool=pqPool(),packs=pqPackets();
+  if(!pool.length&&!pqHist.length){el.innerHTML='';return}
+  var minis=pool.slice(0,3).map(function(i){return i.img?'<img src="'+esc(i.img)+'" alt="">':'<i>'+esc(i.emoji||'ℹ️')+'</i>'}).join('');
+  el.innerHTML='<section id="le-paquet">'
+    +(pool.length?'<button type="button" class="pq-entry" data-pq-open><span class="ust-minis">'+minis+'</span>'
+      +'<span><b>📦 Une règle, un paquet</b><span>'+pool.length+' cartes en '+packs.length+' paquets : tape les exceptions, 1 vote pour tout le paquet</span></span></button>':'')
+    +(pqHist.length?'<button type="button" class="pq-undo" data-pq-undo>↩ Annuler les paquets ('+pqHist.reduce(function(n,b){return n+b.length},0)+' votes)</button>':'')
+    +'</section>';
+  if(pqOpen)renderPqSheet();
+}
+function pqSheetEl(){
+  var sh=document.getElementById('pqSheet');
+  if(!sh){sh=document.createElement('div');sh.id='pqSheet';sh.hidden=true;
+    sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
+    sh.setAttribute('aria-label','Une règle, un paquet');
+    document.body.appendChild(sh)}
+  return sh;
+}
+function pqOpenSheet(){pqExcl={};pqSkip={};pqOpen=true;
+  document.body.style.overflow='hidden';renderPqSheet()}
+function pqCloseSheet(){pqOpen=false;pqSheetEl().hidden=true;
+  document.body.style.overflow='';renderPaquet()}
+function renderPqSheet(){
+  var sh=pqSheetEl();if(!pqOpen){sh.hidden=true;return}
+  var cur=pqCurrent(),pack=cur.pack;
+  if(!pack){
+    sh.innerHTML='<div class="pq-wrap"><div class="pq-top">'
+      +'<button type="button" class="pq-x" data-pq-close aria-label="Fermer">✕</button>'
+      +'<span class="pq-count">Paquets</span></div>'
+      +'<h2 class="pq-q">✅ Plus aucun paquet</h2>'
+      +'<p class="pq-sub">'+(cur.restant?cur.restant+' carte(s) passée(s) restent à trier ailleurs.':'Tout est trié.')+'</p></div>';
+    sh.hidden=false;return;
+  }
+  var cibles=pack.items.filter(function(i){return !pqExcl[i.title]});
+  var tiles=pack.items.map(function(i){
+    var ex=!!pqExcl[i.title];
+    return '<div class="pq-tile'+(ex?' excl':'')+'" data-pq-tile="'+esc(i.title)+'" role="button" tabindex="0" aria-pressed="'+ex+'" aria-label="'+esc(i.title)+(ex?' : exception, ne sera pas votée':' : dans le paquet')+'">'
+      +(i.img?'<img src="'+esc(i.img)+'" alt="" loading="lazy">':'<span class="pq-ph">'+esc(i.emoji||'ℹ️')+'</span>')
+      +'<span class="pq-mark">'+(ex?'✋ exception':'📦 paquet')+'</span>'
+      +'<button type="button" class="pq-info" data-pq-info="'+esc(i.title)+'" aria-label="Détail de '+esc(i.title)+'">ⓘ</button>'
+      +'<span class="pq-name">'+esc(i.title)+'</span></div>';
+  }).join('');
+  var n=cibles.length;
+  sh.innerHTML='<div class="pq-wrap"><div class="pq-top">'
+    +'<button type="button" class="pq-x" data-pq-close aria-label="Fermer">✕</button>'
+    +'<span class="pq-count">Reste '+cur.restant+' cartes · '+cur.paquetsRestants+' paquet(s)</span></div>'
+    +'<h2 class="pq-q">📦 '+esc(pack.label)+'</h2>'
+    +'<p class="pq-sub">'+pack.items.length+' cartes semblables. Tape celles à exclure (elles restent non triées), puis 1 seul vote pour les '+n+' autres.</p>'
+    +'<div class="pq-grid">'+tiles+'</div>'
+    +'<button type="button" class="pq-skip" data-pq-skip>Passer ce paquet →</button>'
+    +'</div>'
+    +'<div class="pq-foot"><div class="pq-foot-in"><div class="pq-votes">'
+    +'<button type="button" data-pq-vote="aime"'+(n?'':' disabled')+'>❤️ × '+n+'<small>J\'aime tout le paquet</small></button>'
+    +'<button type="button" data-pq-vote="moyen"'+(n?'':' disabled')+'>😐 × '+n+'<small>Moyen, peu utile</small></button>'
+    +'<button type="button" data-pq-vote="supprimer"'+(n?'':' disabled')+'>🗑 × '+n+'<small>Supprimer le paquet</small></button>'
+    +'</div><p class="pq-note">Vote envoyé tout seul · annulation possible après · 🗑 retire aussi de Musico/Spotify si présent</p></div></div>';
+  sh.hidden=false;
+}
+function pqVote(v){
+  var pack=pqCurrent().pack;if(!pack)return;
+  var cibles=pack.items.filter(function(i){return !pqExcl[i.title]});
+  if(!cibles.length)return;
+  pqHist.push(cibles.map(function(i){return {t:i.title,v:v}}));
+  pqExcl={};
+  cibles.forEach(function(i){setAvis(i.title,v)});
+  renderPqSheet();renderPaquet();
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest)return;
+  if(e.target.closest('[data-pq-open]')){pqOpenSheet();return}
+  if(e.target.closest('[data-pq-close]')){pqCloseSheet();return}
+  var info=e.target.closest('[data-pq-info]');
+  if(info){if(typeof openDetail==='function')openDetail(info.getAttribute('data-pq-info'),info);return}
+  var vote=e.target.closest('[data-pq-vote]');
+  if(vote&&pqOpen&&!vote.disabled){pqVote(vote.getAttribute('data-pq-vote'));return}
+  if(e.target.closest('[data-pq-skip]')&&pqOpen){
+    var pack=pqCurrent().pack;if(pack)pqSkip[pack.key]=1;pqExcl={};renderPqSheet();return}
+  var tile=e.target.closest('[data-pq-tile]');
+  if(tile&&pqOpen){
+    var t=tile.getAttribute('data-pq-tile');
+    if(pqExcl[t])delete pqExcl[t];else pqExcl[t]=1;
+    renderPqSheet();return;
+  }
+  if(e.target.closest('[data-pq-undo]')){
+    var all=pqHist;pqHist=[];
+    all.slice().reverse().forEach(function(batch){
+      batch.forEach(function(x){
+        var i=DATA.items.find(function(y){return y.title===x.t});
+        if(i&&avisOf(i)===x.v)setAvis(x.t,x.v);
+      });
+    });
+    renderPaquet();return;
+  }
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&pqOpen){
+    var d=document.getElementById('detail');
+    if(d&&!d.hidden)return;
+    if(typeof destTitle!=='undefined'&&destTitle)return;
+    pqCloseSheet();
+  }
+  if((e.key==='Enter'||e.key===' ')&&pqOpen&&e.target.closest&&e.target.closest('[data-pq-tile]')){
+    e.preventDefault();e.target.closest('[data-pq-tile]').click();
+  }
+});
+if(typeof renderToday==='function'){
+  var _renderTodayPq=renderToday;
+  renderToday=function(){_renderTodayPq();renderPaquet()};
+}
+renderPaquet();
 </script>
 </body></html>
