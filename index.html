@@ -972,6 +972,36 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 .ust-done .ust-undo{background:transparent;border:1px solid #fbbf24;color:#fbbf24}
 @media (max-width:430px){.ust-band img,.ust-ph{width:88px;flex-basis:88px}.ust-title{font-size:16px}}
 </style>
+<style id="ligne-css">
+#laligne{margin:14px 0}
+.lg-entry{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid #14532d;background:linear-gradient(135deg,#0d2b1a,#14141d);color:#f4f4f8;border-radius:20px;padding:12px;cursor:pointer;min-height:64px;box-sizing:border-box;font-family:inherit}
+.lg-entry b{font-size:18px;display:block}.lg-entry span{color:#a7e8c0;font-size:13.5px;line-height:1.35}
+.lg-undo{width:100%;min-height:48px;border-radius:14px;border:1px solid #fbbf24;background:transparent;color:#fbbf24;font-size:15px;font-weight:700;cursor:pointer;margin-top:9px;font-family:inherit}
+#lgSheet{position:fixed;inset:0;z-index:98;background:#0a0a0f;color:#f4f4f8;overflow-y:auto;box-sizing:border-box}
+#lgSheet[hidden]{display:none}
+.lg-wrap{padding:calc(12px + env(safe-area-inset-top)) 12px calc(96px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;box-sizing:border-box}
+.lg-top{display:flex;align-items:center;gap:10px}
+.lg-x{width:48px;height:48px;flex:0 0 48px;border-radius:14px;border:1px solid #33334a;background:#1e1e2b;color:#fff;font-size:19px;cursor:pointer}
+.lg-count{color:#a1a1b3;font-size:13.5px}
+.lg-q{font-size:26px;margin:14px 0 4px;line-height:1.15}
+.lg-sub{color:#a1a1b3;font-size:14px;margin:0 0 12px;line-height:1.45}
+.lg-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.lg-nums button{min-height:56px;border-radius:16px;border:1px solid #33334a;background:#1e1e2b;color:#fff;font-size:20px;font-weight:800;cursor:pointer;font-family:inherit}
+.lg-nums button.on{background:#14532d;border-color:#4ade80}
+.lg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lg-tile{position:relative;border:2px solid #33334a;border-radius:12px;overflow:hidden;background:#14141d;cursor:pointer;padding:0;font-family:inherit;text-align:left;box-sizing:border-box}
+.lg-tile img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.lg-tile .lg-ph{width:100%;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;font-size:30px;background:#1e1e2b}
+.lg-tile.keep{border-color:#4ade80}
+.lg-tile.drop img,.lg-tile.drop .lg-ph{filter:grayscale(.7) brightness(.55)}
+.lg-mark{position:absolute;top:4px;left:4px;font-size:15px;background:rgba(10,10,15,.75);border-radius:8px;padding:1px 5px}
+.lg-info{position:absolute;top:2px;right:2px;width:34px;height:34px;border:0;border-radius:9px;background:rgba(10,10,15,.75);color:#fff;font-size:15px;cursor:pointer}
+.lg-name{display:block;color:#f4f4f8;font-size:10.5px;font-weight:700;line-height:1.25;padding:4px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-badge{display:block;color:#0a0a0f;background:#fbbf24;font-size:9.5px;font-weight:800;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-foot{position:fixed;left:0;right:0;bottom:0;z-index:99;background:rgba(10,10,15,.96);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}
+.lg-foot-in{max-width:640px;margin:0 auto}
+.lg-valid{width:100%;min-height:58px;border:0;border-radius:16px;background:#f4f4f8;color:#0a0a0f;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+</style>
 </head><body>
 <header>
   <div class="head-row">
@@ -989,6 +1019,7 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 <div id="chrono"></div>
 <div id="tableau"></div>
 <div id="unsurtrois"></div>
+<div id="laligne"></div>
 <section id="hero" aria-label="Prochaine carte à trier"></section>
 <div class="bar"><div class="bar-in">
 <input type="search" id="q" placeholder="🔍 Rechercher…" aria-label="Rechercher">
@@ -1007,7 +1038,7 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 <div id="avisCount"></div><div id="avisStatus"></div>
 <details class="actions help"><summary>ℹ️ Comment ça marche</summary>
 <p>⚡ <button class="chip" id="triageBtn" onclick="toggleTriage()">⚡ Trier vite</button> <button class="chip" id="swipeBtn" onclick="openSwipe(10)">⚡ Session de 10 cartes</button></p>
-<p>Vote = envoyé tout seul · re-clic = annuler · annulation visible 7 s après un vote en grille · ⭐ étoile sur la photo = tes favoris · ▶ play sur les pochettes musique = extrait officiel Apple 30 s (14 titres) · 🎵 bouton Musico direct · 📍 sur chaque musique : choisis où la mettre (Musico muse / Spotify Gta 6 / autre playlist), envoyé tout seul · 🧺 Tri par lots : 1 tap vote tout un lot · 🚧 Plafond 9 : jamais plus de 9 cartes devant toi, le reste en réserve comptée. · ▶ Session guidée : 10 décisions une par une · 🧠 Devine : piles prédites à valider · 🖼️ Garde l’essentiel : tape tes préférées sur 9 photos · ⏱️ Chrono du regard : défile les photos, celles qui te retiennent passent en ❤️, tu corriges avant de valider. · 🧩 Mon tableau : 4 cases (Windows, IA, Musique, Business) remplies par tes aimés, tape une candidate pour compléter une case, puis copie tes 4 prochains pas · 🎯 Aujourd'hui : 3 décisions · ⚔️ Duel : 2 photos, tu choisis · 🎬 Mode Action : une info à faire · 📻 Radio muse : tes sons en continu. · 🏆 1 sur 3 : tape ta préférée parmi 3 photos, les 2 autres passent en Moyen, tout le reste se trie en ~10 taps<br>❤️ J'aime = info aimée · 😐 Moyen = peu utile / répété, regroupé en fin · 🗑 Supprimer = sert à rien · ✅ Fait = traité.</p></details>
+<p>Vote = envoyé tout seul · re-clic = annuler · annulation visible 7 s après un vote en grille · ⭐ étoile sur la photo = tes favoris · ▶ play sur les pochettes musique = extrait officiel Apple 30 s (14 titres) · 🎵 bouton Musico direct · 📍 sur chaque musique : choisis où la mettre (Musico muse / Spotify Gta 6 / autre playlist), envoyé tout seul · 🧺 Tri par lots : 1 tap vote tout un lot · 🚧 Plafond 9 : jamais plus de 9 cartes devant toi, le reste en réserve comptée. · ▶ Session guidée : 10 décisions une par une · 🧠 Devine : piles prédites à valider · 🖼️ Garde l’essentiel : tape tes préférées sur 9 photos · ⏱️ Chrono du regard : défile les photos, celles qui te retiennent passent en ❤️, tu corriges avant de valider. · 🧩 Mon tableau : 4 cases (Windows, IA, Musique, Business) remplies par tes aimés, tape une candidate pour compléter une case, puis copie tes 4 prochains pas · 🎯 Aujourd'hui : 3 décisions · ⚔️ Duel : 2 photos, tu choisis · 🎬 Mode Action : une info à faire · 📻 Radio muse : tes sons en continu. · 🏆 1 sur 3 : tape ta préférée parmi 3 photos, les 2 autres passent en Moyen, tout le reste se trie en ~10 taps · ✂️ La ligne : tu choisis combien tu gardes (3, 5 ou 9), la ligne coupe les photos, tape une photo pour la faire basculer, 1 tap valide tout<br>❤️ J'aime = info aimée · 😐 Moyen = peu utile / répété, regroupé en fin · 🗑 Supprimer = sert à rien · ✅ Fait = traité.</p></details>
 <div id="prompts"></div>
 </main>
 <footer>673 favoris (exports 19 + 27 décembre 2026), 76 nouveaux analysés, commentaires non récupérés. Bouton TikTok sur les 51 cartes.</footer>
@@ -1047,12 +1078,12 @@ function loadAvis(){try{return JSON.parse(localStorage.getItem(AVIS_KEY)||'{}')}
 function saveAvis(a){localStorage.setItem(AVIS_KEY,JSON.stringify(a))}
 function avisOf(i){const c=loadAvis()[i.title];return c?.retire?'':(c?.avis||i.avisNeyrox||'')}
 function faitOf(i){return !!loadAvis()[i.title]?.fait}
-const AVIS_URL='https://webhook.site/f5197dfc-e4ef-41da-8749-0888601ddf63';
+const AVIS_URL='https://webhook.site/809714f2-7b10-465d-a59f-3908a0d9ff30';
 const QUEUE_KEY='avis-queue-v1';
 function loadQueue(){try{return JSON.parse(localStorage.getItem(QUEUE_KEY)||'[]')}catch(e){return[]}}
 function saveQueue(q){localStorage.setItem(QUEUE_KEY,JSON.stringify(q))}
 let sending=false;
-async function flushQueue(){if(sending)return;if(!loadQueue().length){updateAvisStatus();return}sending=true;while(loadQueue().length){const item=loadQueue()[0];try{const r=await fetch(AVIS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(item)});if(!r.ok)throw 0;const q=loadQueue();q.shift();saveQueue(q)}catch(e){break}}sending=false;updateAvisStatus()}
+let flushTimer=null;async function flushQueue(){if(sending)return;if(!loadQueue().length){updateAvisStatus();return}sending=true;while(loadQueue().length){const item=loadQueue()[0];try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),10000);const r=await fetch(AVIS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(item),signal:ctl.signal});clearTimeout(to);if(!r.ok)throw 0;const q=loadQueue();q.shift();saveQueue(q)}catch(e){if(!flushTimer)flushTimer=setTimeout(()=>{flushTimer=null;flushQueue()},30000);break}}sending=false;updateAvisStatus()}
 function updateAvisStatus(){const el=document.getElementById('avisStatus');if(!el)return;const n=loadQueue().length;el.textContent=n?('⏳ '+n+' avis en attente, ça repart tout seul.'):'✅ Avis envoyés à Muse automatiquement.';el.style.cssText='color:#a1a1b3;font-size:13px;margin-top:4px;text-align:center'}
 function setAvis(title,avis){if(player.title===title&&(avis==='supprimer'||avis==='fait')){player.audio.pause();player.title=null}const a=loadAvis();const i=DATA.items.find(x=>x.title===title);let val=avis;const cur=a[title]||{};
 if(avis==='fait'){if(cur.fait){delete cur.fait;val='fait-retire'}else{cur.fait=true}cur.cat=i?i.catName:'';cur.tiktok=i?(i.tiktok||(i.tiktoks&&i.tiktoks[0])||''):'';cur.date=new Date().toISOString();if(cur.avis||cur.fait)a[title]=cur;else delete a[title]}
@@ -3814,5 +3845,146 @@ if(typeof renderToday==='function'){
   renderToday=function(){_renderTodayUst();renderUst()};
 }
 renderUst();
+</script>
+<script>
+/* Passage 2026-12-30 11h : La ligne.
+   Une seule decision : combien tu gardes (3/5/9). Les non triees sont
+   rangees par signaux prouves (muse 5/5, Windows 3/3, repetitions,
+   verdict), la ligne coupe la mosaique : au-dessus J'aime, dessous
+   Moyen. Tap photo = bascule. Rien envoye avant Valider, jamais
+   Supprimer, annulation globale gardee anti-revote manuel. */
+var lgOpen=false,lgN=5,lgKeep={},lgManualKeep={},lgManualDrop={},lgHist=[];
+function lgPool(){return DATA.items.filter(function(i){return !avisOf(i)&&!faitOf(i)})}
+function lgRank(i){
+  var r=i.score||0;
+  if(i.cat==='musique-musico'&&i.musico&&i.musico.playlistMuse)r+=15;
+  if(i.cat==='personnalisation-windows')r+=10;
+  if(i.rep&&i.rep>1)r+=(i.rep-1)*5;
+  if(i.verdict==='prouvé')r+=5;
+  if(i.verdict==='faux')r-=10;
+  return r;
+}
+function lgOrdered(){return lgPool().slice().sort(function(a,b){return lgRank(b)-lgRank(a)})}
+function lgBadge(i){
+  if(i.cat==='musique-musico'&&i.musico&&i.musico.playlistMuse)return 'muse · 5/5';
+  if(i.cat==='personnalisation-windows')return 'Windows · 3/3';
+  if(i.rep&&i.rep>1)return '×'+i.rep;
+  if(i.verdict==='faux')return 'faux';
+  return '';
+}
+function lgApplyN(){
+  lgKeep={};
+  lgOrdered().slice(0,lgN).forEach(function(i){lgKeep[i.title]=1});
+  Object.keys(lgManualKeep).forEach(function(t){lgKeep[t]=1});
+  Object.keys(lgManualDrop).forEach(function(t){delete lgKeep[t]});
+}
+function renderLigne(){
+  var el=document.getElementById('laligne');if(!el)return;
+  if(typeof chFiltered==='function'&&chFiltered()){el.innerHTML='';return}
+  if(typeof tab!=='undefined'&&tab!=='trier'){el.innerHTML='';return}
+  var pool=lgPool();
+  if(!pool.length&&!lgHist.length){el.innerHTML='';return}
+  var minis=lgOrdered().slice(0,3).map(function(i){return i.img?'<img src="'+esc(i.img)+'" alt="">':'<i>'+esc(i.emoji||'ℹ️')+'</i>'}).join('');
+  el.innerHTML='<section id="la-ligne">'
+    +(pool.length?'<button type="button" class="lg-entry" data-lg-open><span class="ust-minis">'+minis+'</span>'
+      +'<span><b>✂️ La ligne</b><span>'+pool.length+' cartes, 1 décision : tu en gardes combien ?</span></span></button>':'')
+    +(lgHist.length?'<button type="button" class="lg-undo" data-lg-undo>↩ Annuler La ligne ('+lgHist.reduce(function(n,b){return n+b.length},0)+' votes)</button>':'')
+    +'</section>';
+  if(lgOpen)renderLgSheet();
+}
+function lgSheetEl(){
+  var sh=document.getElementById('lgSheet');
+  if(!sh){sh=document.createElement('div');sh.id='lgSheet';sh.hidden=true;
+    sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
+    sh.setAttribute('aria-label','La ligne : tu en gardes combien ?');
+    document.body.appendChild(sh)}
+  return sh;
+}
+function lgOpenSheet(){
+  lgManualKeep={};lgManualDrop={};
+  if(lgN>lgPool().length)lgN=Math.max(1,lgPool().length);
+  lgApplyN();lgOpen=true;document.body.style.overflow='hidden';renderLgSheet();
+}
+function lgCloseSheet(){lgOpen=false;document.body.style.overflow='';renderLgSheet();renderLigne()}
+function renderLgSheet(){
+  var sh=lgSheetEl();
+  if(!lgOpen){sh.hidden=true;return}
+  sh.hidden=false;
+  var ordered=lgOrdered();
+  var keepN=ordered.filter(function(i){return lgKeep[i.title]}).length;
+  var nums=[3,5,9].filter(function(n){return n<=ordered.length||n===3}).map(function(n){
+    return '<button type="button" data-lg-n="'+n+'"'+(lgN===n?' class="on"':'')+'>'+Math.min(n,ordered.length)+'</button>';
+  }).join('');
+  var tiles=ordered.map(function(i){
+    var keep=!!lgKeep[i.title],badge=lgBadge(i);
+    return '<div class="lg-tile '+(keep?'keep':'drop')+'" data-lg-tile="'+esc(i.title)+'" role="button" tabindex="0" aria-label="'+esc(i.title)+(keep?' : gardée':' : moyen')+'">'
+      +(i.img?'<img src="'+esc(i.img)+'" alt="" loading="lazy">':'<span class="lg-ph">'+esc(i.emoji||'ℹ️')+'</span>')
+      +'<span class="lg-mark">'+(keep?'❤️':'😐')+'</span>'
+      +'<button type="button" class="lg-info" data-lg-info="'+esc(i.title)+'" aria-label="Détail de '+esc(i.title)+'">ⓘ</button>'
+      +'<span class="lg-name">'+esc(i.title)+'</span>'
+      +(badge?'<span class="lg-badge">'+esc(badge)+'</span>':'')
+      +'</div>';
+  }).join('');
+  sh.innerHTML='<div class="lg-wrap"><div class="lg-top">'
+    +'<button type="button" class="lg-x" data-lg-close aria-label="Fermer">✕</button>'
+    +'<span class="lg-count">'+ordered.length+' à trier · rangées par tes signaux (muse, Windows, répétitions)</span></div>'
+    +'<h2 class="lg-q">Tu en gardes combien ?</h2>'
+    +'<p class="lg-sub">❤️ au-dessus de la ligne, 😐 Moyen en dessous. Tape une photo pour la faire basculer. Rien n\'est envoyé avant Valider.</p>'
+    +'<div class="lg-nums">'+nums+'</div>'
+    +'<div class="lg-grid">'+tiles+'</div>'
+    +'</div>'
+    +'<div class="lg-foot"><div class="lg-foot-in"><button type="button" class="lg-valid" data-lg-valid>❤️ '+keepN+' · 😐 '+(ordered.length-keepN)+' — Valider</button></div></div>';
+}
+function lgValidate(){
+  var batch=lgOrdered().map(function(i){return {t:i.title,v:lgKeep[i.title]?'aime':'moyen'}});
+  if(!batch.length){lgCloseSheet();return}
+  lgHist.push(batch);
+  lgOpen=false;document.body.style.overflow='';
+  batch.forEach(function(x){setAvis(x.t,x.v)});
+  renderLgSheet();renderLigne();
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest)return;
+  if(e.target.closest('[data-lg-open]')){lgOpenSheet();return}
+  if(e.target.closest('[data-lg-close]')){lgCloseSheet();return}
+  var info=e.target.closest('[data-lg-info]');
+  if(info){if(typeof openDetail==='function')openDetail(info.getAttribute('data-lg-info'),info);return}
+  var nb=e.target.closest('[data-lg-n]');
+  if(nb&&lgOpen){lgN=parseInt(nb.getAttribute('data-lg-n'),10);lgApplyN();renderLgSheet();return}
+  var tile=e.target.closest('[data-lg-tile]');
+  if(tile&&lgOpen){
+    var t=tile.getAttribute('data-lg-tile');
+    if(lgKeep[t]){delete lgKeep[t];lgManualDrop[t]=1;delete lgManualKeep[t]}
+    else{lgKeep[t]=1;lgManualKeep[t]=1;delete lgManualDrop[t]}
+    renderLgSheet();return;
+  }
+  if(e.target.closest('[data-lg-valid]')&&lgOpen){lgValidate();return}
+  if(e.target.closest('[data-lg-undo]')){
+    var all=lgHist;lgHist=[];
+    all.slice().reverse().forEach(function(batch){
+      batch.forEach(function(x){
+        var i=DATA.items.find(function(y){return y.title===x.t});
+        if(i&&avisOf(i)===x.v)setAvis(x.t,x.v);
+      });
+    });
+    renderLigne();return;
+  }
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&lgOpen){
+    var d=document.getElementById('detail');
+    if(d&&!d.hidden)return;
+    if(typeof destTitle!=='undefined'&&destTitle)return;
+    lgCloseSheet();
+  }
+  if((e.key==='Enter'||e.key===' ')&&lgOpen&&e.target.closest&&e.target.closest('[data-lg-tile]')){
+    e.preventDefault();e.target.closest('[data-lg-tile]').click();
+  }
+});
+if(typeof renderToday==='function'){
+  var _renderTodayLg=renderToday;
+  renderToday=function(){_renderTodayLg();renderLigne()};
+}
+renderLigne();
 </script>
 </body></html>
