@@ -4432,7 +4432,7 @@ function renderLsSheet(){
   var tiles=pool.map(function(i){
     var keep=!!lsKeep[i.title];
     var cls=keep?' keep':(lsDrawn?' out':'');
-    return '<div class="ls-tile'+cls+'" data-ls-tile="'+esc(i.title)+'" aria-label="'+esc(i.title)+(keep?' : gardée':'')+'">'
+    return '<div class="ls-tile'+cls+'" data-ls-tile="'+esc(i.title)+'" data-ls-emoji="'+esc(i.emoji||'ℹ️')+'" aria-label="'+esc(i.title)+(keep?' : gardée':'')+'">'
       +(i.img?'<img src="'+esc(i.img)+'" alt="" loading="lazy">':'<span class="pq-ph">'+esc(i.emoji||'ℹ️')+'</span>')
       +(keep?'<span class="ls-mark">❤️</span>':'')
       +((i.score||0)>=75?'<span class="ls-seuil">🎯'+i.score+'</span>':'')
@@ -4562,6 +4562,15 @@ if(typeof renderToday==='function'){
   var _renderTodayLs=renderToday;
   renderToday=function(){_renderTodayLs();renderLasso()};
 }
+document.addEventListener('error',function(e){
+  var img=e.target;
+  if(!img||img.tagName!=='IMG'||!img.closest)return;
+  var tile=img.closest('[data-ls-tile]');
+  if(!tile)return;
+  var ph=document.createElement('span');ph.className='pq-ph';
+  ph.textContent=tile.getAttribute('data-ls-emoji')||'ℹ️';
+  img.replaceWith(ph);
+},true);
 renderLasso();
 </script>
 </body></html>
