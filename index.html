@@ -1032,6 +1032,28 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 .pq-votes button small{display:block;font-size:11.5px;font-weight:600;color:#a1a1b3;margin-top:2px}
 .pq-votes button:disabled{opacity:.4}
 .pq-note{color:#a1a1b3;font-size:12.5px;text-align:center;margin:8px 0 0}
+#vhSheet{position:fixed;inset:0;z-index:100;background:#0a0a0f;color:#f4f4f8;overflow-y:auto;box-sizing:border-box}
+#vhSheet[hidden]{display:none}
+</style>
+<style id="lasso-css">
+#lasso{margin:14px 0}
+#lsSheet{position:fixed;inset:0;z-index:101;background:#0a0a0f;color:#f4f4f8;overflow-y:auto;box-sizing:border-box}
+#lsSheet[hidden]{display:none}
+.ls-board{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.ls-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.ls-tile{position:relative;border:2px solid #33334a;border-radius:12px;overflow:hidden;background:#14141d;box-sizing:border-box;min-height:48px}
+.ls-tile img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;pointer-events:none}
+.ls-tile .pq-ph{width:100%;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;font-size:26px;background:#1e1e2b;pointer-events:none}
+.ls-tile.keep{border-color:#f43f5e;box-shadow:0 0 0 2px rgba(244,63,94,.45)}
+.ls-tile.out img,.ls-tile.out .pq-ph{filter:grayscale(.85) brightness(.45)}
+.ls-mark{position:absolute;top:3px;left:3px;font-size:11px;font-weight:800;background:rgba(10,10,15,.85);color:#fff;border-radius:7px;padding:2px 5px;pointer-events:none}
+.ls-seuil{position:absolute;top:3px;right:3px;font-size:10px;font-weight:800;background:#fbbf24;color:#0a0a0f;border-radius:7px;padding:2px 4px;pointer-events:none}
+.ls-name{display:block;color:#f4f4f8;font-size:10.5px;font-weight:700;line-height:1.25;padding:4px 5px;min-height:27px;pointer-events:none;overflow:hidden}
+.ls-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.ls-valid{width:100%;min-height:58px;border:0;border-radius:16px;background:#f43f5e;color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:8px}
+.ls-valid:disabled{opacity:.4}
+.ls-valid2{width:100%;min-height:52px;border:1px solid #33334a;border-radius:16px;background:#1e1e2b;color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
+.ls-valid2:disabled{opacity:.4}
 </style>
 </head><body>
 <header>
@@ -1043,6 +1065,7 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
   <div class="stats" id="stats"></div>
 </header>
 <main>
+<div id="lasso"></div>
 <section id="today" aria-label="Aujourd'hui : 3 décisions"></section>
 <div id="guidee"></div>
 <div id="devine"></div>
@@ -4358,5 +4381,187 @@ if(typeof renderToday==='function'){
   renderToday=function(){_renderTodayVh();renderHeritage()};
 }
 renderHeritage();
+</script>
+<script>
+/* Passage 2026-12-30 20h : Le lasso.
+   Les 29 non triées en planche photo (5 colonnes, familles réelles).
+   1 tracé au doigt entoure celles à garder (dedans = J'aime allumé,
+   dehors = éteint), tap = exception qui bascule. Validation au choix :
+   gardées seulement, ou tout trier (dehors = Moyen). Jamais Supprimer.
+   Badge 🎯75+ : motif prouvé sur ses votes (3 cartes >=75 votées, 3 aimées).
+   Votes via setAvis existant, annulation globale, rien voté sans validation. */
+var lsOpen=false,lsKeep={},lsDrawn=false,lsHist=[],lsPath=null,lsMoved=0;
+function lsPool(){
+  var order={'ia-outils-code':0,'musique-musico':1,'personnalisation-windows':2,'business-stream':3,'gta6':4};
+  return DATA.items.filter(function(i){return !avisOf(i)&&!faitOf(i)})
+    .slice().sort(function(a,b){
+      var oa=(a.cat in order)?order[a.cat]:9,ob=(b.cat in order)?order[b.cat]:9;
+      return oa-ob||(b.score||0)-(a.score||0);});
+}
+function lsCounts(){var pool=lsPool(),k=pool.filter(function(i){return lsKeep[i.title]}).length;
+  return {pool:pool,keep:k,out:pool.length-k};}
+function renderLasso(){
+  var el=document.getElementById('lasso');if(!el)return;
+  if(typeof chFiltered==='function'&&chFiltered()){el.innerHTML='';return}
+  if(typeof tab!=='undefined'&&tab!=='trier'){el.innerHTML='';return}
+  var pool=lsPool();
+  if(!pool.length&&!lsHist.length){el.innerHTML='';return}
+  var minis=pool.slice(0,3).map(function(i){return i.img?'<img src="'+esc(i.img)+'" alt="">':'<i>'+esc(i.emoji||'ℹ️')+'</i>'}).join('');
+  el.innerHTML='<section id="le-lasso">'
+    +(pool.length?'<button type="button" class="pq-entry" data-ls-open><span class="ust-minis">'+minis+'</span>'
+      +'<span><b>🪢 Le lasso</b><span>Entoure celles que tu gardes · '+pool.length+' photos · 1 geste</span></span></button>':'')
+    +(lsHist.length?'<button type="button" class="pq-undo" data-ls-undo>↩ Annuler le lasso ('+lsHist.reduce(function(n,b){return n+b.length},0)+' votes)</button>':'')
+    +'</section>';
+  if(lsOpen)renderLsSheet();
+}
+function lsSheetEl(){
+  var sh=document.getElementById('lsSheet');
+  if(!sh){sh=document.createElement('div');sh.id='lsSheet';sh.hidden=true;
+    sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
+    sh.setAttribute('aria-label','Le lasso');
+    document.body.appendChild(sh)}
+  return sh;
+}
+function lsOpenSheet(){lsKeep={};lsDrawn=false;lsPath=null;lsOpen=true;
+  document.body.style.overflow='hidden';renderLsSheet()}
+function lsCloseSheet(){lsOpen=false;lsSheetEl().hidden=true;
+  document.body.style.overflow='';renderLasso()}
+function renderLsSheet(){
+  var sh=lsSheetEl();if(!lsOpen){sh.hidden=true;return}
+  var c=lsCounts(),pool=c.pool;
+  var tiles=pool.map(function(i){
+    var keep=!!lsKeep[i.title];
+    var cls=keep?' keep':(lsDrawn?' out':'');
+    return '<div class="ls-tile'+cls+'" data-ls-tile="'+esc(i.title)+'" aria-label="'+esc(i.title)+(keep?' : gardée':'')+'">'
+      +(i.img?'<img src="'+esc(i.img)+'" alt="" loading="lazy">':'<span class="pq-ph">'+esc(i.emoji||'ℹ️')+'</span>')
+      +(keep?'<span class="ls-mark">❤️</span>':'')
+      +((i.score||0)>=75?'<span class="ls-seuil">🎯'+i.score+'</span>':'')
+      +'<span class="ls-name">'+esc(i.title)+'</span></div>';
+  }).join('');
+  sh.innerHTML='<div class="pq-wrap"><div class="pq-top">'
+    +'<button type="button" class="pq-x" data-ls-close aria-label="Fermer">✕</button>'
+    +'<span class="pq-count">'+pool.length+' photos · ❤️ '+c.keep+' · dehors '+c.out+'</span></div>'
+    +'<h2 class="pq-q">🪢 Entoure celles que tu gardes</h2>'
+    +'<p class="pq-sub">Trace une boucle au doigt autour des photos à garder. Tape une photo pour la basculer. 🎯75+ : tes 3 cartes notées 75 ou plus déjà votées sont toutes aimées. Rien n\'est voté avant ta validation, jamais de Supprimer ici.</p>'
+    +'<div class="ls-board" id="lsBoard"><div class="ls-grid">'+tiles+'</div>'
+    +'<canvas class="ls-canvas" id="lsCanvas"></canvas></div>'
+    +'<button type="button" class="pq-skip" data-ls-redo>↺ Refaire le tour</button>'
+    +'<button type="button" class="pq-skip" data-ls-close>Passer sans voter</button></div>'
+    +'<div class="pq-foot"><div class="pq-foot-in">'
+    +'<button type="button" class="ls-valid" data-ls-valid="keep"'+(c.keep?'':' disabled')+'>❤️ Valider · '+c.keep+' gardée'+(c.keep>1?'s':'')+' seulement</button>'
+    +'<button type="button" class="ls-valid2" data-ls-valid="all"'+(lsDrawn&&c.keep?'':' disabled')+'>❤️ '+c.keep+' gardées / 😐 '+c.out+' moyen · tout trier</button>'
+    +'<p class="pq-note">Votes envoyés tout seuls · annulation globale possible après</p></div></div>';
+  sh.hidden=false;
+  lsBindBoard();
+}
+function lsDrawPath(){
+  var cv=document.getElementById('lsCanvas'),bd=document.getElementById('lsBoard');
+  if(!cv||!bd)return;
+  var r=bd.getBoundingClientRect();
+  cv.width=Math.max(1,Math.round(r.width));cv.height=Math.max(1,Math.round(r.height));
+  var ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
+  if(!lsPath||lsPath.length<2)return;
+  ctx.beginPath();ctx.moveTo(lsPath[0].x,lsPath[0].y);
+  lsPath.forEach(function(pt){ctx.lineTo(pt.x,pt.y)});
+  ctx.closePath();
+  ctx.fillStyle='rgba(244,63,94,.14)';ctx.fill();
+  ctx.strokeStyle='#f43f5e';ctx.lineWidth=3;ctx.lineJoin='round';ctx.stroke();
+}
+function lsInside(pt,poly){
+  var inside=false;
+  for(var a=0,b=poly.length-1;a<poly.length;b=a++){
+    var xi=poly[a].x,yi=poly[a].y,xj=poly[b].x,yj=poly[b].y;
+    if(((yi>pt.y)!==(yj>pt.y))&&(pt.x<(xj-xi)*(pt.y-yi)/(yj-yi)+xi))inside=!inside;
+  }
+  return inside;
+}
+function lsApplyLasso(){
+  var bd=document.getElementById('lsBoard');if(!bd||!lsPath)return;
+  var br=bd.getBoundingClientRect();
+  lsKeep={};
+  bd.querySelectorAll('[data-ls-tile]').forEach(function(tile){
+    var r=tile.getBoundingClientRect();
+    var centre={x:r.left-br.left+r.width/2,y:r.top-br.top+r.height/2};
+    if(lsInside(centre,lsPath))lsKeep[tile.getAttribute('data-ls-tile')]=1;
+  });
+  lsDrawn=true;
+}
+function lsBindBoard(){
+  var bd=document.getElementById('lsBoard');if(!bd||bd.dataset.lsBound)return;
+  bd.dataset.lsBound='1';
+  function pos(e){var r=bd.getBoundingClientRect();
+    return {x:e.clientX-r.left,y:e.clientY-r.top};}
+  bd.addEventListener('pointerdown',function(e){
+    lsPath=[pos(e)];lsMoved=0;
+    try{bd.setPointerCapture(e.pointerId)}catch(err){}
+  });
+  bd.addEventListener('pointermove',function(e){
+    if(!lsPath)return;
+    var pt=pos(e),last=lsPath[lsPath.length-1];
+    lsMoved+=Math.abs(pt.x-last.x)+Math.abs(pt.y-last.y);
+    lsPath.push(pt);lsDrawPath();
+  });
+  function end(e){
+    if(!lsPath)return;
+    var path=lsPath;
+    if(lsMoved<12){
+      lsPath=null;
+      var tile=e.target.closest?e.target.closest('[data-ls-tile]'):null;
+      if(tile){var t=tile.getAttribute('data-ls-tile');
+        if(lsKeep[t])delete lsKeep[t];else lsKeep[t]=1;
+        lsDrawn=true;renderLsSheet();}
+      return;
+    }
+    lsPath=path;lsApplyLasso();renderLsSheet();lsDrawPath();
+  }
+  bd.addEventListener('pointerup',end);
+  bd.addEventListener('pointercancel',function(){lsPath=null;lsDrawPath()});
+}
+function lsApply(list){
+  if(!list.length)return;
+  lsHist.push(list);
+  list.forEach(function(x){setAvis(x.t,x.v)});
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest)return;
+  if(e.target.closest('[data-ls-open]')){lsOpenSheet();return}
+  if(e.target.closest('[data-ls-close]')){lsCloseSheet();return}
+  if(e.target.closest('[data-ls-redo]')&&lsOpen){
+    lsKeep={};lsDrawn=false;lsPath=null;renderLsSheet();return;
+  }
+  var valid=e.target.closest('[data-ls-valid]');
+  if(valid&&lsOpen&&!valid.disabled){
+    var mode=valid.getAttribute('data-ls-valid'),pool=lsPool(),list=[];
+    pool.forEach(function(i){
+      if(lsKeep[i.title])list.push({t:i.title,v:'aime'});
+      else if(mode==='all')list.push({t:i.title,v:'moyen'});
+    });
+    lsApply(list);lsKeep={};lsDrawn=false;lsPath=null;
+    renderLsSheet();renderLasso();return;
+  }
+  if(e.target.closest('[data-ls-undo]')){
+    var all=lsHist;lsHist=[];
+    all.slice().reverse().forEach(function(batch){
+      batch.forEach(function(x){
+        var i=DATA.items.find(function(y){return y.title===x.t});
+        if(i&&avisOf(i)===x.v)setAvis(x.t,x.v);
+      });
+    });
+    renderLasso();return;
+  }
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&lsOpen){
+    var d=document.getElementById('detail');
+    if(d&&!d.hidden)return;
+    if(typeof destTitle!=='undefined'&&destTitle)return;
+    lsCloseSheet();
+  }
+});
+if(typeof renderToday==='function'){
+  var _renderTodayLs=renderToday;
+  renderToday=function(){_renderTodayLs();renderLasso()};
+}
+renderLasso();
 </script>
 </body></html>
