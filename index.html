@@ -453,7 +453,7 @@ header{padding:calc(8px + env(safe-area-inset-top)) 14px 0}
 /* ===== TOUR 4 C : transitions rationnées ===== */
 .ph-open{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
 .ph-open img{width:100%;height:100%;object-fit:cover;display:block}
-#detail{position:fixed;inset:0;z-index:70;overflow-y:auto;background:rgba(5,5,8,.92);--halo:#f472b6}
+#detail{position:fixed;inset:0;z-index:110;overflow-y:auto;background:rgba(5,5,8,.92);--halo:#f472b6}
 #detail[hidden]{display:none}
 #detail::before{content:'';position:fixed;left:-10%;right:-10%;top:-10%;height:62dvh;background:radial-gradient(closest-side,var(--halo),transparent 70%);opacity:0;filter:blur(30px);pointer-events:none;transition:opacity 700ms ease-out}
 #detail.on::before{opacity:.5}
@@ -871,6 +871,40 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 .ge-pass{width:100%;min-height:48px;border:0;background:transparent;color:#a1a1b3;font-size:15px;cursor:pointer}
 .ge-undo{width:100%;min-height:52px;border-radius:16px;border:1px solid #4ade80;background:transparent;color:#4ade80;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
 </style>
+<style id="chrono-css">
+#chrono{margin:14px 0}
+.ch-entry{width:100%;text-align:left;border:1px solid #5b4a1f;background:linear-gradient(135deg,#241c0d,#14141d);color:#f4f4f8;border-radius:20px;padding:16px;cursor:pointer;min-height:72px}
+.ch-entry b{font-size:19px;display:block}.ch-entry span{color:#d9c48f;font-size:14px}
+.ch-undo{width:100%;min-height:52px;border-radius:16px;border:1px solid #fbbf24;background:transparent;color:#fbbf24;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
+#chSheet{position:fixed;inset:0;z-index:95;background:#0a0a0f;color:#f4f4f8;overflow-y:auto;box-sizing:border-box}
+#chSheet[hidden]{display:none}
+.ch-stage{position:relative;height:100dvh;touch-action:none;cursor:pointer;overflow:hidden}
+.ch-img,.ch-ph{width:100%;height:100%;object-fit:cover;display:block;background:#1e1e2b}
+.ch-ph{display:flex;align-items:center;justify-content:center;font-size:90px}
+.ch-bar{position:absolute;top:0;left:0;height:4px;background:#fbbf24;transition:width .25s}
+.ch-top{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:10px}
+.ch-count{flex:1;text-align:center;font-weight:800;text-shadow:0 1px 8px #000}
+.ch-btn{width:48px;height:48px;flex:0 0 48px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,10,15,.6);color:#fff;font-size:19px;cursor:pointer}
+.ch-title{position:absolute;left:0;right:0;bottom:0;padding:44px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.88));font-size:22px;font-weight:750;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-hint{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));text-align:center;color:#e8e8f0;font-size:14px;text-shadow:0 1px 8px #000}
+.ch-resume{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,10,15,.55)}
+.ch-resume button{min-height:60px;padding:0 28px;border:0;border-radius:18px;background:#f4f4f8;color:#0a0a0f;font-size:17px;font-weight:800;cursor:pointer}
+.ch-wrap{padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))}
+.ch-wrap h2{font-size:23px;margin:0;line-height:1.15}
+.ch-sub{color:#a1a1b3;font-size:14px;margin:8px 0 14px;line-height:1.45}
+.ch-zone{font-size:17px;font-weight:800;margin:16px 0 8px}
+.ch-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ch-thumb{position:relative;border:2px solid #262633;background:#14141d;color:#f4f4f8;border-radius:14px;padding:0;overflow:hidden;cursor:pointer;text-align:left;min-width:0;min-height:44px}
+.ch-zone-aime .ch-thumb{border-color:#e11d63}
+.ch-thumb img,.ch-thumb .ch-tph{width:100%;height:72px;object-fit:cover;display:block;background:#1e1e2b}
+.ch-thumb .ch-tph{display:flex;align-items:center;justify-content:center;font-size:28px}
+.ch-thumb .ct{display:block;font-size:11.5px;font-weight:650;line-height:1.25;padding:5px 6px 7px;min-height:28px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ch-sec{position:absolute;top:5px;left:5px;font-size:10.5px;font-weight:800;background:rgba(10,10,15,.82);border-radius:999px;padding:2px 7px}
+.ch-foot{position:sticky;bottom:0;background:#0a0a0f;padding:12px 0 calc(4px + env(safe-area-inset-bottom))}
+.ch-ok{width:100%;min-height:58px;border:0;border-radius:16px;background:#f4f4f8;color:#0a0a0f;font-size:16px;font-weight:800;cursor:pointer;padding:10px}
+.ch-ok.arm{background:#fbbf24}
+.ch-pass{width:100%;min-height:48px;border:0;background:transparent;color:#a1a1b3;font-size:15px;cursor:pointer}
+</style>
 </head><body>
 <header>
   <div class="head-row">
@@ -885,6 +919,7 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 <div id="guidee"></div>
 <div id="devine"></div>
 <div id="garde"></div>
+<div id="chrono"></div>
 <section id="hero" aria-label="Prochaine carte à trier"></section>
 <div class="bar"><div class="bar-in">
 <input type="search" id="q" placeholder="🔍 Rechercher…" aria-label="Rechercher">
@@ -896,17 +931,17 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 <li>Tester <strong>Lucent Obsidian</strong> et <strong>Seelen UI</strong> sur le PC, hero Windows Stylé.</li>
 <li>GTA 6 : tu as supprimé chapitre 3, supercars, Causeway et sortie. Restent ReVIvedMP (aimé) et Mods PC (moyen).</li>
 <li>Musico : playlist « muse » à 12 titres (Zak Azoury — Sent From Above ajouté en extrait 30 s) ; HXLB DARK toujours introuvable.</li>
-<li>Nouveaux favoris : export du 27 déc. récupéré, 76 nouveaux analysés (n°598-673) — 14 cartes NOUVEAU dans l'app.</li></ol></details>
+<li>Nouveaux favoris : export du 27 déc. récupéré, 76 nouveaux analysés (n°598-673) — 15 cartes NOUVEAU dans l'app.</li></ol></details>
 <div id="chainBox"></div>
 <div class="grid" id="grid"></div>
 <div id="triage"></div>
 <div id="avisCount"></div><div id="avisStatus"></div>
 <details class="actions help"><summary>ℹ️ Comment ça marche</summary>
 <p>⚡ <button class="chip" id="triageBtn" onclick="toggleTriage()">⚡ Trier vite</button> <button class="chip" id="swipeBtn" onclick="openSwipe(10)">⚡ Session de 10 cartes</button></p>
-<p>Vote = envoyé tout seul · re-clic = annuler · annulation visible 7 s après un vote en grille · ⭐ étoile sur la photo = tes favoris · ▶ play sur les pochettes musique = extrait officiel Apple 30 s (14 titres) · 🎵 bouton Musico direct · 📍 sur chaque musique : choisis où la mettre (Musico muse / Spotify Gta 6 / autre playlist), envoyé tout seul · 🧺 Tri par lots : 1 tap vote tout un lot · 🚧 Plafond 9 : jamais plus de 9 cartes devant toi, le reste en réserve comptée.<br>❤️ J'aime = info aimée · 😐 Moyen = peu utile / répété, regroupé en fin · 🗑 Supprimer = sert à rien · ✅ Fait = traité.</p></details>
+<p>Vote = envoyé tout seul · re-clic = annuler · annulation visible 7 s après un vote en grille · ⭐ étoile sur la photo = tes favoris · ▶ play sur les pochettes musique = extrait officiel Apple 30 s (14 titres) · 🎵 bouton Musico direct · 📍 sur chaque musique : choisis où la mettre (Musico muse / Spotify Gta 6 / autre playlist), envoyé tout seul · 🧺 Tri par lots : 1 tap vote tout un lot · 🚧 Plafond 9 : jamais plus de 9 cartes devant toi, le reste en réserve comptée. · ▶ Session guidée : 10 décisions une par une · 🧠 Devine : piles prédites à valider · 🖼️ Garde l’essentiel : tape tes préférées sur 9 photos · ⏱️ Chrono du regard : défile les photos, celles qui te retiennent passent en ❤️, tu corriges puis tu valides.<br>❤️ J'aime = info aimée · 😐 Moyen = peu utile / répété, regroupé en fin · 🗑 Supprimer = sert à rien · ✅ Fait = traité.</p></details>
 <div id="prompts"></div>
 </main>
-<footer>673 favoris (exports 19 + 27 décembre 2026), 76 nouveaux analysés, commentaires non récupérés. Bouton TikTok sur les 50 cartes.</footer>
+<footer>673 favoris (exports 19 + 27 décembre 2026), 76 nouveaux analysés, commentaires non récupérés. Bouton TikTok sur les 51 cartes.</footer>
 <nav class="tabbar" role="tablist" aria-label="Vues">
 <button type="button" class="tab" data-tab="trier" role="tab" onclick="setTab('trier')"><span class="tab-ic">⚡</span><span class="tab-lb">À trier</span><span class="tab-n" id="n-trier"></span></button>
 <button type="button" class="tab" data-tab="favoris" role="tab" onclick="setTab('favoris')"><span class="tab-ic">⭐</span><span class="tab-lb">Favoris</span><span class="tab-n" id="n-favoris"></span></button>
@@ -3157,5 +3192,193 @@ document.addEventListener('click',function(e){
 });
 if(typeof renderToday==='function'){var _renderTodayGarde=renderToday;renderToday=function(){_renderTodayGarde();renderGarde()}}
 renderGarde();
+</script>
+<script>
+/* Passage 2026-12-30 02h : Chrono du regard.
+   Defile les photos sans choisir ; le temps de regard propose ❤️/😐,
+   Neyrox corrige les exceptions puis valide (2 taps). Jamais Supprimer. */
+var chPool=[],chIdx=0,chTimes={},chAime=new Set(),chLast=[],chOpen=false,
+    chPhase=1,chStart=null,chAcc=0,chPaused=false,chArm=false;
+function chFiltered(){
+  var q=document.getElementById('q');
+  return !!((q&&q.value.trim())||(typeof cat!=='undefined'&&cat!=='tout')
+    ||document.getElementById('verdict').value!=='tout'
+    ||(typeof showHidden!=='undefined'&&showHidden));
+}
+function chRestantes(){
+  return DATA.items.filter(function(i){return !avisOf(i)&&!faitOf(i)});
+}
+function chClassify(pool,times){
+  var cap=Math.min(10,Math.ceil(pool.length/3));
+  var sorted=pool.slice().sort(function(a,b){return (times[b.title]||0)-(times[a.title]||0)});
+  var out=new Set();
+  sorted.forEach(function(i){
+    if(out.size<cap&&(times[i.title]||0)>=1500)out.add(i.title);
+  });
+  return out;
+}
+function renderChrono(){
+  var el=document.getElementById('chrono');if(!el)return;
+  if(chFiltered()){
+    /* correction audit : les sections de tri ne doivent pas fuiter sur les resultats */
+    ['garde','devine','guidee'].forEach(function(id){
+      var x=document.getElementById(id);if(x)x.innerHTML='';
+    });
+    el.innerHTML='';return;
+  }
+  if(typeof tab!=='undefined'&&tab!=='trier'){el.innerHTML='';return}
+  var n=chRestantes().length;
+  var undo=chLast.length?'<button type="button" class="ch-undo" data-ch-undo>↩ Annuler le chrono ('+chLast.length+' votes)</button>':'';
+  if(n<5){el.innerHTML=undo;return}
+  el.innerHTML='<section id="chrono-regard"><button type="button" class="ch-entry" data-ch-open>'
+    +'<b>⏱️ Le chrono du regard</b><span>'+n+' photos · 0 choix à faire : défile, '
+    +'celles qui te retiennent passent en ❤️, le reste en 😐, tu corriges avant de valider</span></button>'
+    +undo+'</section>';
+}
+function chSheetEl(){
+  var sh=document.getElementById('chSheet');
+  if(!sh){sh=document.createElement('div');sh.id='chSheet';sh.hidden=true;
+    sh.setAttribute('role','dialog');sh.setAttribute('aria-label','Le chrono du regard');
+    document.body.appendChild(sh)}
+  return sh;
+}
+function chNow(){return (typeof performance!=='undefined'&&performance.now)?performance.now():Date.now()}
+function chElapsed(){
+  var t=chAcc+(chStart!==null?chNow()-chStart:0);
+  return Math.min(8000,Math.round(t));
+}
+function chFreeze(){chAcc=chElapsed();chStart=null}
+function chPreload(){
+  for(var k=1;k<=3;k++){
+    var it=chPool[chIdx+k];
+    if(it&&it.img){var im=new Image();im.src=it.img}
+  }
+}
+function renderChSheet(){
+  var sh=chSheetEl();
+  if(!chOpen){sh.hidden=true;return}
+  if(chPhase===1){
+    var i=chPool[chIdx];
+    if(!i){chPhase=2;chAime=chClassify(chPool,chTimes);renderChSheet();return}
+    var pct=Math.round(100*chIdx/Math.max(1,chPool.length));
+    sh.innerHTML='<div class="ch-stage" data-ch-stage>'
+      +(i.img?'<img class="ch-img" src="'+esc(i.img)+'" alt="">'
+             :'<span class="ch-ph">'+esc(i.emoji||'ℹ️')+'</span>')
+      +'<div class="ch-bar" style="width:'+pct+'%"></div>'
+      +'<div class="ch-top"><button type="button" class="ch-btn" data-ch-close aria-label="Fermer sans voter">✕</button>'
+      +'<span class="ch-count">'+(chIdx+1)+'/'+chPool.length+'</span>'
+      +'<button type="button" class="ch-btn" data-ch-info="'+esc(i.title)+'" aria-label="Détail">ⓘ</button></div>'
+      +(chIdx>0?'<div class="ch-top" style="top:auto;bottom:calc(96px + env(safe-area-inset-bottom))">'
+        +'<button type="button" class="ch-btn" data-ch-back aria-label="Photo précédente">↩</button></div>':'')
+      +'<div class="ch-hint">Tape pour la suivante — aucun choix</div>'
+      +'<div class="ch-title">'+esc(i.title)+'</div>'
+      +(chPaused?'<div class="ch-resume"><button type="button" data-ch-resume>▶ Reprendre</button></div>':'')
+      +'</div>';
+    sh.hidden=false;sh.scrollTop=0;
+    chPreload();
+    if(chPaused){chStart=null;return}
+    var im=sh.querySelector('.ch-img');
+    if(im&&!im.complete){
+      chStart=null;
+      im.onload=function(){if(chOpen&&chPhase===1&&!chPaused)chStart=chNow()};
+      im.onerror=function(){if(chOpen&&chPhase===1&&!chPaused)chStart=chNow()};
+    }else{chStart=chNow()}
+    return;
+  }
+  /* Phase 2 : correction des exceptions */
+  var aime=chPool.filter(function(i){return chAime.has(i.title)});
+  var moyen=chPool.filter(function(i){return !chAime.has(i.title)});
+  function thumb(i){
+    return '<button type="button" class="ch-thumb" data-ch-thumb="'+esc(i.title)+'" '
+      +'aria-label="Déplacer '+esc(i.title)+'">'
+      +(i.img?'<img src="'+esc(i.img)+'" alt="" loading="lazy">'
+             :'<span class="ch-tph">'+esc(i.emoji||'ℹ️')+'</span>')
+      +'<span class="ch-sec">'+((chTimes[i.title]||0)/1000).toFixed(1).replace('.',',')+' s</span>'
+      +'<span class="ct">'+esc(i.title)+'</span></button>';
+  }
+  var label=chArm?('Confirmer '+chPool.length+' votes : '+aime.length+' ❤️ · '+moyen.length+' 😐')
+                  :('Valider · '+aime.length+' ❤️ · '+moyen.length+' 😐');
+  sh.innerHTML='<div class="ch-wrap">'
+    +'<div style="display:flex;align-items:center;gap:10px">'
+    +'<button type="button" class="ch-btn" data-ch-close aria-label="Fermer sans voter">✕</button>'
+    +'<h2 style="flex:1">Celles qui t’ont retenu</h2></div>'
+    +'<p class="ch-sub">Classées par temps de regard (secondes sur chaque photo). '
+    +'Tape une photo pour la déplacer ❤️ ↔ 😐, puis valide. Rien n’est supprimé.</p>'
+    +(aime.length?'':'<p class="ch-sub">Tu as défilé vite : aucune photo en ❤️ d’office. Tape celles à garder.</p>')
+    +'<div class="ch-zone">❤️ Gardées ('+aime.length+')</div>'
+    +'<div class="ch-grid ch-zone-aime">'+aime.map(thumb).join('')+'</div>'
+    +'<div class="ch-zone">😐 Moyen ('+moyen.length+')</div>'
+    +'<div class="ch-grid">'+moyen.map(thumb).join('')+'</div>'
+    +'<div class="ch-foot"><button type="button" class="ch-ok'+(chArm?' arm':'')+'" data-ch-ok>'+label+'</button>'
+    +'<button type="button" class="ch-pass" data-ch-close>Passer sans voter</button></div></div>';
+  sh.hidden=false;sh.scrollTop=0;
+}
+function chAdvance(){
+  var i=chPool[chIdx];if(!i)return;
+  chTimes[i.title]=chElapsed();
+  chIdx++;chAcc=0;chStart=null;chPaused=false;
+  renderChSheet();
+}
+document.addEventListener('visibilitychange',function(){
+  if(!chOpen||chPhase!==1)return;
+  if(document.hidden){chFreeze()}
+  else if(!chPaused&&chStart===null){chStart=chNow()}
+});
+document.addEventListener('click',function(e){
+  if(!e.target.closest)return;
+  if(e.target.closest('[data-ch-open]')){
+    chPool=chRestantes();chIdx=0;chTimes={};chAime=new Set();
+    chPhase=1;chAcc=0;chStart=null;chPaused=false;chArm=false;chOpen=true;
+    renderChSheet();return;
+  }
+  if(e.target.closest('[data-ch-undo]')){
+    var l=chLast;chLast=[];
+    l.forEach(function(x){
+      var i=DATA.items.find(function(y){return y.title===x.t});
+      if(i&&avisOf(i)===x.v)setAvis(x.t,x.v);
+    });
+    renderChrono();return;
+  }
+  if(!chOpen)return;
+  if(e.target.closest('[data-ch-close]')){
+    chOpen=false;chStart=null;renderChSheet();renderChrono();return;
+  }
+  var info=e.target.closest('[data-ch-info]');
+  if(info){
+    chFreeze();chPaused=true;renderChSheet();
+    if(typeof openDetail==='function')openDetail(info.getAttribute('data-ch-info'),info);
+    return;
+  }
+  if(e.target.closest('[data-ch-resume]')){
+    chPaused=false;renderChSheet();return;
+  }
+  if(e.target.closest('[data-ch-back]')){
+    if(chIdx>0){chIdx--;chAcc=chTimes[chPool[chIdx].title]||0;chStart=null;renderChSheet()}
+    return;
+  }
+  var th=e.target.closest('[data-ch-thumb]');
+  if(th&&chPhase===2){
+    var t=th.getAttribute('data-ch-thumb');
+    chAime.has(t)?chAime.delete(t):chAime.add(t);
+    chArm=false;renderChSheet();return;
+  }
+  if(e.target.closest('[data-ch-ok]')&&chPhase===2){
+    if(!chArm){chArm=true;renderChSheet();return}
+    chArm=false;
+    var batch=chPool.map(function(i){
+      return {t:i.title,v:chAime.has(i.title)?'aime':'moyen'};
+    });
+    chLast=batch;
+    chOpen=false;renderChSheet();
+    batch.forEach(function(x){setAvis(x.t,x.v)});
+    renderChrono();return;
+  }
+  if(chPhase===1&&!chPaused&&e.target.closest('[data-ch-stage]')){chAdvance()}
+});
+if(typeof renderToday==='function'){
+  var _renderTodayChrono=renderToday;
+  renderToday=function(){_renderTodayChrono();renderChrono()};
+}
+renderChrono();
 </script>
 </body></html>
