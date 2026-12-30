@@ -936,6 +936,42 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 .tb-copy{width:100%;min-height:58px;border:0;border-radius:16px;background:#f4f4f8;color:#0a0a0f;font-size:16px;font-weight:800;cursor:pointer;padding:10px}
 .tb-undo{width:100%;min-height:48px;border-radius:14px;border:1px solid #fbbf24;background:transparent;color:#fbbf24;font-size:15px;font-weight:700;cursor:pointer;margin-top:9px}
 </style>
+<style id="ust-css">
+#unsurtrois{margin:14px 0}
+.ust-entry{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid #5b4a1e;background:linear-gradient(135deg,#241c08,#14141d);color:#f4f4f8;border-radius:20px;padding:12px;cursor:pointer;min-height:64px;box-sizing:border-box;font-family:inherit}
+.ust-entry b{font-size:18px;display:block}.ust-entry span{color:#e8d9a8;font-size:13.5px;line-height:1.35}
+.ust-minis{display:flex;gap:3px;flex:0 0 auto}
+.ust-minis img,.ust-minis i{width:34px;height:52px;border-radius:8px;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#1e1e2b;font-style:normal;font-size:18px}
+.ust-undo{width:100%;min-height:48px;border-radius:14px;border:1px solid #fbbf24;background:transparent;color:#fbbf24;font-size:15px;font-weight:700;cursor:pointer;margin-top:9px;font-family:inherit}
+#ustSheet{position:fixed;inset:0;z-index:97;background:#0a0a0f;color:#f4f4f8;overflow-y:auto;box-sizing:border-box}
+#ustSheet[hidden]{display:none}
+.ust-wrap{padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;box-sizing:border-box}
+.ust-top{display:flex;align-items:center;gap:10px}
+.ust-x{width:48px;height:48px;flex:0 0 48px;border-radius:14px;border:1px solid #33334a;background:#1e1e2b;color:#fff;font-size:19px;cursor:pointer}
+.ust-prog{flex:1;min-width:0;color:#a1a1b3;font-size:13.5px}
+.ust-bar{height:6px;border-radius:3px;background:#262633;margin-top:6px;overflow:hidden}
+.ust-bar i{display:block;height:100%;background:#fbbf24;border-radius:3px}
+.ust-q{font-size:26px;margin:14px 0 4px;line-height:1.15}
+.ust-sub{color:#a1a1b3;font-size:14px;margin:0 0 14px;line-height:1.45}
+.ust-band{width:100%;display:flex;gap:12px;text-align:left;border:1px solid #33334a;background:#14141d;color:#f4f4f8;border-radius:18px;padding:10px;margin-top:10px;cursor:pointer;box-sizing:border-box;min-height:118px;font-family:inherit;position:relative}
+.ust-band:active{border-color:#fbbf24}
+.ust-band img,.ust-ph{width:104px;height:98px;flex:0 0 104px;border-radius:13px;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#1e1e2b;font-size:40px}
+.ust-band-in{flex:1;min-width:0;padding-right:64px}
+.ust-cat{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.ust-title{font-size:17px;font-weight:800;line-height:1.25;margin:3px 0 5px;overflow-wrap:anywhere}
+.ust-sum{color:#c9c9d4;font-size:13.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ust-badge{display:inline-block;margin-top:7px;font-size:12px;font-weight:700;color:#0a0a0f;background:#fbbf24;border-radius:999px;padding:3px 9px}
+.ust-info{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:12px;border:1px solid #33334a;background:#1e1e2b;color:#fff;font-size:17px;cursor:pointer}
+.ust-foot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+.ust-foot button{min-height:56px;border-radius:15px;border:1px solid #33334a;background:#1e1e2b;color:#fff;font-size:15px;font-weight:800;cursor:pointer;padding:8px 4px;font-family:inherit}
+.ust-foot .ust-all{background:#f4f4f8;color:#0a0a0f;border:0}
+.ust-done{text-align:center;padding:28px 6px}
+.ust-done h2{font-size:27px;margin:0 0 8px}
+.ust-done p{color:#c9c9d4;font-size:16px;line-height:1.5}
+.ust-done button{width:100%;min-height:58px;border-radius:16px;border:0;background:#f4f4f8;color:#0a0a0f;font-size:16px;font-weight:800;cursor:pointer;margin-top:12px;font-family:inherit}
+.ust-done .ust-undo{background:transparent;border:1px solid #fbbf24;color:#fbbf24}
+@media (max-width:430px){.ust-band img,.ust-ph{width:88px;flex-basis:88px}.ust-title{font-size:16px}}
+</style>
 </head><body>
 <header>
   <div class="head-row">
@@ -952,6 +988,7 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 <div id="garde"></div>
 <div id="chrono"></div>
 <div id="tableau"></div>
+<div id="unsurtrois"></div>
 <section id="hero" aria-label="Prochaine carte à trier"></section>
 <div class="bar"><div class="bar-in">
 <input type="search" id="q" placeholder="🔍 Rechercher…" aria-label="Rechercher">
@@ -970,7 +1007,7 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 <div id="avisCount"></div><div id="avisStatus"></div>
 <details class="actions help"><summary>ℹ️ Comment ça marche</summary>
 <p>⚡ <button class="chip" id="triageBtn" onclick="toggleTriage()">⚡ Trier vite</button> <button class="chip" id="swipeBtn" onclick="openSwipe(10)">⚡ Session de 10 cartes</button></p>
-<p>Vote = envoyé tout seul · re-clic = annuler · annulation visible 7 s après un vote en grille · ⭐ étoile sur la photo = tes favoris · ▶ play sur les pochettes musique = extrait officiel Apple 30 s (14 titres) · 🎵 bouton Musico direct · 📍 sur chaque musique : choisis où la mettre (Musico muse / Spotify Gta 6 / autre playlist), envoyé tout seul · 🧺 Tri par lots : 1 tap vote tout un lot · 🚧 Plafond 9 : jamais plus de 9 cartes devant toi, le reste en réserve comptée. · ▶ Session guidée : 10 décisions une par une · 🧠 Devine : piles prédites à valider · 🖼️ Garde l’essentiel : tape tes préférées sur 9 photos · ⏱️ Chrono du regard : défile les photos, celles qui te retiennent passent en ❤️, tu corriges avant de valider. · 🧩 Mon tableau : 4 cases (Windows, IA, Musique, Business) remplies par tes aimés, tape une candidate pour compléter une case, puis copie tes 4 prochains pas · 🎯 Aujourd'hui : 3 décisions · ⚔️ Duel : 2 photos, tu choisis · 🎬 Mode Action : une info à faire · 📻 Radio muse : tes sons en continu.<br>❤️ J'aime = info aimée · 😐 Moyen = peu utile / répété, regroupé en fin · 🗑 Supprimer = sert à rien · ✅ Fait = traité.</p></details>
+<p>Vote = envoyé tout seul · re-clic = annuler · annulation visible 7 s après un vote en grille · ⭐ étoile sur la photo = tes favoris · ▶ play sur les pochettes musique = extrait officiel Apple 30 s (14 titres) · 🎵 bouton Musico direct · 📍 sur chaque musique : choisis où la mettre (Musico muse / Spotify Gta 6 / autre playlist), envoyé tout seul · 🧺 Tri par lots : 1 tap vote tout un lot · 🚧 Plafond 9 : jamais plus de 9 cartes devant toi, le reste en réserve comptée. · ▶ Session guidée : 10 décisions une par une · 🧠 Devine : piles prédites à valider · 🖼️ Garde l’essentiel : tape tes préférées sur 9 photos · ⏱️ Chrono du regard : défile les photos, celles qui te retiennent passent en ❤️, tu corriges avant de valider. · 🧩 Mon tableau : 4 cases (Windows, IA, Musique, Business) remplies par tes aimés, tape une candidate pour compléter une case, puis copie tes 4 prochains pas · 🎯 Aujourd'hui : 3 décisions · ⚔️ Duel : 2 photos, tu choisis · 🎬 Mode Action : une info à faire · 📻 Radio muse : tes sons en continu. · 🏆 1 sur 3 : tape ta préférée parmi 3 photos, les 2 autres passent en Moyen, tout le reste se trie en ~10 taps<br>❤️ J'aime = info aimée · 😐 Moyen = peu utile / répété, regroupé en fin · 🗑 Supprimer = sert à rien · ✅ Fait = traité.</p></details>
 <div id="prompts"></div>
 </main>
 <footer>673 favoris (exports 19 + 27 décembre 2026), 76 nouveaux analysés, commentaires non récupérés. Bouton TikTok sur les 51 cartes.</footer>
@@ -3602,5 +3639,180 @@ if(typeof renderToday==='function'){
   renderToday=function(){_renderTodayTableau();renderTableau()};
 }
 renderTableau();
+</script>
+<script>
+/* Passage 2026-12-30 08h : 1 sur 3.
+   Triades intra-famille des non triees : 1 tap = ta preferee en J'aime,
+   les autres en Moyen (annonce avant, annulation par ecran + globale).
+   Jamais Supprimer, destination musique intacte, aucun vote sans geste. */
+var ustOpen=false,ustQueue=[],ustIdx=0,ustTotal=0,ustDoneA=0,ustDoneM=0,ustHist=[],ustFinished=false;
+function ustPool(){return DATA.items.filter(function(i){return !avisOf(i)&&!faitOf(i)})}
+function ustTriades(){
+  var pool=ustPool(),cats=[],byCat={};
+  pool.forEach(function(i){if(!byCat[i.cat]){byCat[i.cat]=[];cats.push(i.cat)}byCat[i.cat].push(i)});
+  var out=[],rest=[];
+  cats.forEach(function(c){
+    var arr=byCat[c].slice().sort(function(a,b){return b.score-a.score});
+    while(arr.length>=3)out.push(arr.splice(0,3));
+    rest=rest.concat(arr);
+  });
+  while(rest.length>=3)out.push(rest.splice(0,3));
+  if(rest.length)out.push(rest);
+  return out;
+}
+function ustBadge(i){
+  if(i.cat==='musique-musico'&&i.musico&&i.musico.playlistMuse)return 'dans « muse » · aimés 5/5';
+  if(i.cat==='musique-musico')return 'pas dans « muse »';
+  if(i.cat==='personnalisation-windows')return 'Windows · aimés 3/3';
+  if(i.rep&&i.rep>1)return 'répété ×'+i.rep;
+  return '';
+}
+function renderUst(){
+  var el=document.getElementById('unsurtrois');if(!el)return;
+  if(typeof chFiltered==='function'&&chFiltered()){el.innerHTML='';return}
+  if(typeof tab!=='undefined'&&tab!=='trier'){el.innerHTML='';return}
+  var pool=ustPool();
+  if(!pool.length&&!ustHist.length){el.innerHTML='';if(ustOpen)renderUstSheet();return}
+  var taps=ustTriades().length;
+  var minis=pool.slice(0,3).map(function(i){return i.img?'<img src="'+esc(i.img)+'" alt="">':'<i>'+esc(i.emoji||'ℹ️')+'</i>'}).join('');
+  el.innerHTML='<section id="un-sur-trois">'
+    +(pool.length?'<button type="button" class="ust-entry" data-ust-open><span class="ust-minis">'+minis+'</span>'
+      +'<span><b>🏆 1 sur 3</b><span>'+pool.length+' cartes → '+taps+' taps. Tape ta préférée, les 2 autres passent en Moyen.</span></span></button>':'')
+    +(ustHist.length?'<button type="button" class="ust-undo" data-ust-undo-all>↩ Annuler le 1 sur 3 ('+ustHist.reduce(function(n,b){return n+b.length},0)+' votes)</button>':'')
+    +'</section>';
+  if(ustOpen)renderUstSheet();
+}
+function ustSheetEl(){
+  var sh=document.getElementById('ustSheet');
+  if(!sh){sh=document.createElement('div');sh.id='ustSheet';sh.hidden=true;
+    sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
+    sh.setAttribute('aria-label','1 sur 3 : laquelle tu gardes ?');
+    document.body.appendChild(sh)}
+  return sh;
+}
+function ustOpenSheet(){
+  ustQueue=ustTriades();ustIdx=0;ustTotal=ustQueue.length;
+  ustDoneA=0;ustDoneM=0;ustFinished=!ustQueue.length;ustOpen=true;
+  document.body.style.overflow='hidden';renderUstSheet();
+}
+function ustCloseSheet(){ustOpen=false;document.body.style.overflow='';renderUstSheet();renderUst()}
+function renderUstSheet(){
+  var sh=ustSheetEl();
+  if(!ustOpen){sh.hidden=true;return}
+  sh.hidden=false;
+  var rest=ustPool().length;
+  if(ustFinished||ustIdx>=ustQueue.length){
+    sh.innerHTML='<div class="ust-wrap"><div class="ust-top"><button type="button" class="ust-x" data-ust-close aria-label="Fermer">✕</button></div>'
+      +'<div class="ust-done"><h2>✅ Fini.</h2><p>❤️ '+ustDoneA+' aimées · 😐 '+ustDoneM+' moyen · reste '+rest+' à trier</p>'
+      +'<button type="button" data-ust-fav>Voir mes favoris</button>'
+      +(ustHist.length?'<button type="button" class="ust-undo" data-ust-undo-all>↩ Tout annuler ('+ustHist.reduce(function(n,b){return n+b.length},0)+' votes)</button>':'')
+      +'</div></div>';
+    return;
+  }
+  var tri=ustQueue[ustIdx].filter(function(i){return !avisOf(i)&&!faitOf(i)});
+  if(!tri.length){ustIdx++;renderUstSheet();return}
+  var pct=ustTotal?Math.round(ustIdx/ustTotal*100):0;
+  var bands=tri.map(function(i){
+    var badge=ustBadge(i);
+    var play=(i.musico&&i.musico.previewUrl)?playBtn(i):'';
+    return '<div class="ust-band" data-ust-pick="'+esc(i.title)+'" role="button" tabindex="0" aria-label="Garder '+esc(i.title)+'">'
+      +(i.img?'<img src="'+esc(i.img)+'" alt="">':'<span class="ust-ph">'+esc(i.emoji||'ℹ️')+'</span>')
+      +'<span class="ust-band-in"><span class="ust-cat" style="color:'+esc(i.color||'#a1a1b3')+'">'+esc(i.catName)+'</span>'
+      +'<span class="ust-title" style="display:block">'+esc(i.title)+'</span>'
+      +'<span class="ust-sum">'+esc(i.summary||'')+'</span>'
+      +(badge?'<span class="ust-badge">'+esc(badge)+'</span>':'')
+      +(i.cat==='musique-musico'?'<span class="ust-sum">Moyen ≠ retiré de Musico</span>':'')
+      +play+'</span>'
+      +'<button type="button" class="ust-info" data-ust-info="'+esc(i.title)+'" aria-label="Détail de '+esc(i.title)+'">ⓘ</button></div>';
+  }).join('');
+  sh.innerHTML='<div class="ust-wrap"><div class="ust-top">'
+    +'<button type="button" class="ust-x" data-ust-close aria-label="Fermer">✕</button>'
+    +'<div class="ust-prog">Écran '+(ustIdx+1)+'/'+ustTotal+' · reste '+rest+'<div class="ust-bar"><i style="width:'+pct+'%"></i></div></div></div>'
+    +'<h2 class="ust-q">Laquelle tu gardes ?</h2>'
+    +'<p class="ust-sub">Tape ta préférée : ❤️ pour elle, 😐 Moyen pour les autres. Annulable.</p>'
+    +bands
+    +'<div class="ust-foot"><button type="button" class="ust-all" data-ust-all>❤️ Les '+tri.length+'</button>'
+    +'<button type="button" data-ust-none>😐 Aucune</button>'
+    +'<button type="button" data-ust-pass>Passer ›</button></div>'
+    +(ustHist.length?'<button type="button" class="ust-undo" data-ust-undo>↩ Annuler le dernier écran</button>':'')
+    +'</div>';
+  if(typeof syncPlayer==='function')syncPlayer();
+}
+function ustVoteBatch(pairs){
+  var batch=[];
+  pairs.forEach(function(pr){
+    var i=DATA.items.find(function(x){return x.title===pr[0]});
+    if(!i||faitOf(i)||avisOf(i)===pr[1])return;
+    batch.push({t:pr[0],v:pr[1]});
+  });
+  if(!batch.length)return;
+  ustHist.push(batch);
+  batch.forEach(function(x){if(x.v==='aime')ustDoneA++;else ustDoneM++});
+  ustIdx++;
+  batch.forEach(function(x){setAvis(x.t,x.v)}); /* render -> renderUst -> sheet */
+  if(ustIdx>=ustQueue.length)ustFinished=true;
+  renderUstSheet();renderUst();
+}
+function ustUndoBatch(batch){
+  batch.forEach(function(x){
+    var i=DATA.items.find(function(y){return y.title===x.t});
+    if(i&&avisOf(i)===x.v)setAvis(x.t,x.v);
+    if(x.v==='aime')ustDoneA=Math.max(0,ustDoneA-1);else ustDoneM=Math.max(0,ustDoneM-1);
+  });
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest)return;
+  if(e.target.closest('[data-ust-open]')){ustOpenSheet();return}
+  if(e.target.closest('[data-ust-close]')){ustCloseSheet();return}
+  var info=e.target.closest('[data-ust-info]');
+  if(info){if(typeof openDetail==='function')openDetail(info.getAttribute('data-ust-info'),info);return}
+  if(e.target.closest('[data-play]'))return; /* lecteur global, pas un vote */
+  var pick=e.target.closest('[data-ust-pick]');
+  if(pick&&ustOpen){
+    var t=pick.getAttribute('data-ust-pick');
+    var tri=ustQueue[ustIdx]||[];
+    ustVoteBatch(tri.map(function(i){return [i.title,i.title===t?'aime':'moyen']}));
+    return;
+  }
+  if(e.target.closest('[data-ust-all]')&&ustOpen){
+    ustVoteBatch((ustQueue[ustIdx]||[]).map(function(i){return [i.title,'aime']}));return;
+  }
+  if(e.target.closest('[data-ust-none]')&&ustOpen){
+    ustVoteBatch((ustQueue[ustIdx]||[]).map(function(i){return [i.title,'moyen']}));return;
+  }
+  if(e.target.closest('[data-ust-pass]')&&ustOpen){
+    var cur=ustQueue.splice(ustIdx,1)[0];
+    if(cur)ustQueue.push(cur);
+    renderUstSheet();return;
+  }
+  if(e.target.closest('[data-ust-undo]')){
+    var b=ustHist.pop();if(!b)return;
+    ustFinished=false;ustIdx=Math.max(0,ustIdx-1);
+    ustUndoBatch(b);renderUstSheet();renderUst();return;
+  }
+  if(e.target.closest('[data-ust-undo-all]')){
+    var all=ustHist;ustHist=[];ustFinished=false;ustIdx=0;
+    all.slice().reverse().forEach(ustUndoBatch);
+    if(ustOpen){ustQueue=ustTriades();ustTotal=ustQueue.length;ustIdx=0}
+    renderUstSheet();renderUst();return;
+  }
+  if(e.target.closest('[data-ust-fav]')){ustCloseSheet();if(typeof setTab==='function')setTab('favoris');return}
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&ustOpen){
+    var d=document.getElementById('detail');
+    if(d&&!d.hidden)return;
+    if(typeof destTitle!=='undefined'&&destTitle)return;
+    ustCloseSheet();
+  }
+  if((e.key==='Enter'||e.key===' ')&&ustOpen&&e.target.closest&&e.target.closest('[data-ust-pick]')){
+    e.preventDefault();e.target.closest('[data-ust-pick]').click();
+  }
+});
+if(typeof renderToday==='function'){
+  var _renderTodayUst=renderToday;
+  renderToday=function(){_renderTodayUst();renderUst()};
+}
+renderUst();
 </script>
 </body></html>
