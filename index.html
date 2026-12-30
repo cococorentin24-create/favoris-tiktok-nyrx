@@ -1052,6 +1052,7 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 <div id="unsurtrois"></div>
 <div id="laligne"></div>
 <div id="paquet"></div>
+<div id="heritage"></div>
 <section id="hero" aria-label="Prochaine carte à trier"></section>
 <div class="bar"><div class="bar-in">
 <input type="search" id="q" placeholder="🔍 Rechercher…" aria-label="Rechercher">
@@ -1070,7 +1071,7 @@ body.today-fold #avisCount,body.today-fold #prompts{display:none!important}
 <div id="avisCount"></div><div id="avisStatus"></div>
 <details class="actions help"><summary>ℹ️ Comment ça marche</summary>
 <p>⚡ <button class="chip" id="triageBtn" onclick="toggleTriage()">⚡ Trier vite</button> <button class="chip" id="swipeBtn" onclick="openSwipe(10)">⚡ Session de 10 cartes</button></p>
-<p>Vote = envoyé tout seul · re-clic = annuler · annulation visible 7 s après un vote en grille · ⭐ étoile sur la photo = tes favoris · ▶ play sur les pochettes musique = extrait officiel Apple 30 s (14 titres) · 🎵 bouton Musico direct · 📍 sur chaque musique : choisis où la mettre (Musico muse / Spotify Gta 6 / autre playlist), envoyé tout seul · 🧺 Tri par lots : 1 tap vote tout un lot · 🚧 Plafond 9 : jamais plus de 9 cartes devant toi, le reste en réserve comptée. · ▶ Session guidée : 10 décisions une par une · 🧠 Devine : piles prédites à valider · 🖼️ Garde l’essentiel : tape tes préférées sur 9 photos · ⏱️ Chrono du regard : défile les photos, celles qui te retiennent passent en ❤️, tu corriges avant de valider. · 🧩 Mon tableau : 4 cases (Windows, IA, Musique, Business) remplies par tes aimés, tape une candidate pour compléter une case, puis copie tes 4 prochains pas · 🎯 Aujourd'hui : 3 décisions · ⚔️ Duel : 2 photos, tu choisis · 🎬 Mode Action : une info à faire · 📻 Radio muse : tes sons en continu. · 🏆 1 sur 3 : tape ta préférée parmi 3 photos, les 2 autres passent en Moyen, tout le reste se trie en ~10 taps · ✂️ La ligne : tu choisis combien tu gardes (3, 5 ou 9), la ligne coupe les photos, tape une photo pour la faire basculer, 1 tap valide tout · 📦 Une règle, un paquet : les cartes restantes sont groupées (catégorie + verdict), tape les exceptions, puis 1 vote pour tout le paquet<br>❤️ J'aime = info aimée · 😐 Moyen = peu utile / répété, regroupé en fin · 🗑 Supprimer = sert à rien · ✅ Fait = traité.</p></details>
+<p>Vote = envoyé tout seul · re-clic = annuler · annulation visible 7 s après un vote en grille · ⭐ étoile sur la photo = tes favoris · ▶ play sur les pochettes musique = extrait officiel Apple 30 s (14 titres) · 🎵 bouton Musico direct · 📍 sur chaque musique : choisis où la mettre (Musico muse / Spotify Gta 6 / autre playlist), envoyé tout seul · 🧺 Tri par lots : 1 tap vote tout un lot · 🚧 Plafond 9 : jamais plus de 9 cartes devant toi, le reste en réserve comptée. · ▶ Session guidée : 10 décisions une par une · 🧠 Devine : piles prédites à valider · 🖼️ Garde l’essentiel : tape tes préférées sur 9 photos · ⏱️ Chrono du regard : défile les photos, celles qui te retiennent passent en ❤️, tu corriges avant de valider. · 🧩 Mon tableau : 4 cases (Windows, IA, Musique, Business) remplies par tes aimés, tape une candidate pour compléter une case, puis copie tes 4 prochains pas · 🎯 Aujourd'hui : 3 décisions · ⚔️ Duel : 2 photos, tu choisis · 🎬 Mode Action : une info à faire · 📻 Radio muse : tes sons en continu. · 🏆 1 sur 3 : tape ta préférée parmi 3 photos, les 2 autres passent en Moyen, tout le reste se trie en ~10 taps · ✂️ La ligne : tu choisis combien tu gardes (3, 5 ou 9), la ligne coupe les photos, tape une photo pour la faire basculer, 1 tap valide tout · 📦 Une règle, un paquet : les cartes restantes sont groupées (catégorie + verdict), tape les exceptions, puis 1 vote pour tout le paquet · 🧬 Vote hérité : tes votes passés prédisent les cartes semblables, tape les exceptions, 1 validation<br>❤️ J'aime = info aimée · 😐 Moyen = peu utile / répété, regroupé en fin · 🗑 Supprimer = sert à rien · ✅ Fait = traité.</p></details>
 <div id="prompts"></div>
 </main>
 <footer>673 favoris (exports 19 + 27 décembre 2026), 76 nouveaux analysés, commentaires non récupérés. Bouton TikTok sur les 51 cartes.</footer>
@@ -4170,5 +4171,192 @@ if(typeof renderToday==='function'){
   renderToday=function(){_renderTodayPq();renderPaquet()};
 }
 renderPaquet();
+</script>
+<script>
+/* Passage 2026-12-30 17h : Vote hérité.
+   Tes votes passés prédisent les non-triées de même catégorie + verdict :
+   si les voisines votées sont d'accord à 75 % ou plus (2 minimum, jamais
+   Supprimer), la carte hérite de leur avis. Tu tapes les exceptions,
+   1 validation pour tout le bloc. Le reste : 1 vote par groupe.
+   Votes via setAvis existant, annulation globale, aucun vote deviné seul. */
+var vhOpen=false,vhExcl={},vhHist=[],vhSkip={},vhStep='heritage';
+function vhPool(){return DATA.items.filter(function(i){return !avisOf(i)&&!faitOf(i)})}
+function vhPrediction(i){
+  var counts={aime:0,moyen:0},total=0;
+  DATA.items.forEach(function(v){
+    if(v.title===i.title||v.cat!==i.cat||v.verdict!==i.verdict)return;
+    var a=avisOf(v);
+    if(a==='aime'||a==='moyen'){counts[a]++;total++}
+  });
+  if(total<2)return null;
+  var top=counts.aime>=counts.moyen?'aime':'moyen';
+  if(counts[top]/total<0.75)return null;
+  return {avis:top,pour:counts[top],total:total};
+}
+function vhHeritage(){
+  return vhPool().map(function(i){return {item:i,pred:vhPrediction(i)}})
+    .filter(function(x){return x.pred});
+}
+function vhGroups(){
+  var her={};vhHeritage().forEach(function(x){her[x.item.title]=1});
+  var groups={},order=[];
+  vhPool().forEach(function(i){
+    if(her[i.title])return;
+    var k=i.cat+'|'+i.verdict;
+    if(!groups[k]){groups[k]={key:k,label:i.catName+' · '+i.verdict,items:[]};order.push(k)}
+    groups[k].items.push(i);
+  });
+  return order.map(function(k){return groups[k]})
+    .sort(function(a,b){return b.items.length-a.items.length});
+}
+function vhDecisions(){
+  var h=vhHeritage().length,g=vhGroups().length;
+  return (h?1:0)+g;
+}
+function renderHeritage(){
+  var el=document.getElementById('heritage');if(!el)return;
+  if(typeof chFiltered==='function'&&chFiltered()){el.innerHTML='';return}
+  if(typeof tab!=='undefined'&&tab!=='trier'){el.innerHTML='';return}
+  var pool=vhPool();
+  if(!pool.length&&!vhHist.length){el.innerHTML='';return}
+  var her=vhHeritage(),dec=vhDecisions();
+  var minis=pool.slice(0,3).map(function(i){return i.img?'<img src="'+esc(i.img)+'" alt="">':'<i>'+esc(i.emoji||'ℹ️')+'</i>'}).join('');
+  el.innerHTML='<section id="le-heritage">'
+    +(pool.length?'<button type="button" class="pq-entry" data-vh-open><span class="ust-minis">'+minis+'</span>'
+      +'<span><b>🧬 Vote hérité</b><span>Tes votes passés prédisent '+her.length+' cartes : '+pool.length+' cartes → '+dec+' décisions, tape les exceptions</span></span></button>':'')
+    +(vhHist.length?'<button type="button" class="pq-undo" data-vh-undo>↩ Annuler l\'héritage ('+vhHist.reduce(function(n,b){return n+b.length},0)+' votes)</button>':'')
+    +'</section>';
+  if(vhOpen)renderVhSheet();
+}
+function vhSheetEl(){
+  var sh=document.getElementById('vhSheet');
+  if(!sh){sh=document.createElement('div');sh.id='vhSheet';sh.hidden=true;
+    sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
+    sh.setAttribute('aria-label','Vote hérité');
+    document.body.appendChild(sh)}
+  return sh;
+}
+function vhOpenSheet(){vhExcl={};vhSkip={};vhStep='heritage';vhOpen=true;
+  document.body.style.overflow='hidden';renderVhSheet()}
+function vhCloseSheet(){vhOpen=false;vhSheetEl().hidden=true;
+  document.body.style.overflow='';renderHeritage()}
+function vhTile(i,badge){
+  var ex=!!vhExcl[i.title];
+  return '<div class="pq-tile'+(ex?' excl':'')+'" data-vh-tile="'+esc(i.title)+'" role="button" tabindex="0" aria-pressed="'+ex+'" aria-label="'+esc(i.title)+(ex?' : exception, ne sera pas votée':' : '+badge)+'">'
+    +(i.img?'<img src="'+esc(i.img)+'" alt="" loading="lazy">':'<span class="pq-ph">'+esc(i.emoji||'ℹ️')+'</span>')
+    +'<span class="pq-mark">'+(ex?'✋ exception':badge)+'</span>'
+    +'<button type="button" class="pq-info" data-vh-info="'+esc(i.title)+'" aria-label="Détail de '+esc(i.title)+'">ⓘ</button>'
+    +'<span class="pq-name">'+esc(i.title)+'</span></div>';
+}
+function renderVhSheet(){
+  var sh=vhSheetEl();if(!vhOpen){sh.hidden=true;return}
+  var pool=vhPool(),her=vhHeritage();
+  var top='<div class="pq-wrap"><div class="pq-top">'
+    +'<button type="button" class="pq-x" data-vh-close aria-label="Fermer">✕</button>'
+    +'<span class="pq-count">Reste '+pool.length+' cartes · '+vhDecisions()+' décision(s)</span></div>';
+  if(vhStep==='heritage'&&her.length){
+    var cibles=her.filter(function(x){return !vhExcl[x.item.title]});
+    var tiles=her.map(function(x){
+      return vhTile(x.item,(x.pred.avis==='aime'?'❤️':'😐')+' '+x.pred.pour+'/'+x.pred.total+' voisines');
+    }).join('');
+    sh.innerHTML=top
+      +'<h2 class="pq-q">🧬 Tes votes prédisent '+her.length+' cartes</h2>'
+      +'<p class="pq-sub">Même catégorie + même verdict que tes cartes déjà votées, accord ≥ 75 %. Tape les exceptions (elles restent non triées), puis valide tout d\'un coup. Jamais de Supprimer hérité.</p>'
+      +'<div class="pq-grid">'+tiles+'</div>'
+      +'<button type="button" class="pq-skip" data-vh-next>Passer l\'héritage →</button></div>'
+      +'<div class="pq-foot"><div class="pq-foot-in"><div class="pq-votes">'
+      +'<button type="button" data-vh-validate'+(cibles.length?'':' disabled')+'>✅ Valider × '+cibles.length+'<small>Chaque carte reçoit l\'avis prédit</small></button>'
+      +'</div><p class="pq-note">Votes envoyés tout seuls · annulation globale possible après</p></div></div>';
+    sh.hidden=false;return;
+  }
+  var groups=vhGroups().filter(function(g){return !vhSkip[g.key]});
+  var group=groups[0];
+  if(!group){
+    sh.innerHTML=top+'<h2 class="pq-q">✅ Héritage terminé</h2>'
+      +'<p class="pq-sub">'+(pool.length?pool.length+' carte(s) passée(s) restent à trier ailleurs.':'Tout est trié.')+'</p></div>';
+    sh.hidden=false;return;
+  }
+  var gcibles=group.items.filter(function(i){return !vhExcl[i.title]});
+  var gtiles=group.items.map(function(i){return vhTile(i,'🧬 groupe')}).join('');
+  var n=gcibles.length;
+  sh.innerHTML=top
+    +'<h2 class="pq-q">🧬 '+esc(group.label)+'</h2>'
+    +'<p class="pq-sub">Pas de prédiction fiable ici ('+groups.length+' groupe(s) restant(s)). Tape les exceptions, 1 vote pour les '+n+' autres.</p>'
+    +'<div class="pq-grid">'+gtiles+'</div>'
+    +'<button type="button" class="pq-skip" data-vh-skip>Passer ce groupe →</button></div>'
+    +'<div class="pq-foot"><div class="pq-foot-in"><div class="pq-votes">'
+    +'<button type="button" data-vh-vote="aime"'+(n?'':' disabled')+'>❤️ × '+n+'<small>J\'aime le groupe</small></button>'
+    +'<button type="button" data-vh-vote="moyen"'+(n?'':' disabled')+'>😐 × '+n+'<small>Moyen, peu utile</small></button>'
+    +'<button type="button" data-vh-vote="supprimer"'+(n?'':' disabled')+'>🗑 × '+n+'<small>Supprimer le groupe</small></button>'
+    +'</div><p class="pq-note">Vote envoyé tout seul · annulation globale possible · 🗑 retire aussi de Musico/Spotify si présent</p></div></div>';
+  sh.hidden=false;
+}
+function vhApply(list){
+  if(!list.length)return;
+  vhHist.push(list);
+  vhExcl={};
+  list.forEach(function(x){setAvis(x.t,x.v)});
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest)return;
+  if(e.target.closest('[data-vh-open]')){vhOpenSheet();return}
+  if(e.target.closest('[data-vh-close]')){vhCloseSheet();return}
+  var info=e.target.closest('[data-vh-info]');
+  if(info){if(typeof openDetail==='function')openDetail(info.getAttribute('data-vh-info'),info);return}
+  if(e.target.closest('[data-vh-validate]')&&vhOpen){
+    var list=vhHeritage().filter(function(x){return !vhExcl[x.item.title]})
+      .map(function(x){return {t:x.item.title,v:x.pred.avis}});
+    vhApply(list);vhStep='groups';renderVhSheet();renderHeritage();return;
+  }
+  if(e.target.closest('[data-vh-next]')&&vhOpen){
+    vhStep='groups';vhExcl={};renderVhSheet();return;
+  }
+  var vote=e.target.closest('[data-vh-vote]');
+  if(vote&&vhOpen&&!vote.disabled){
+    var groups=vhGroups().filter(function(g){return !vhSkip[g.key]});
+    var group=groups[0];if(!group)return;
+    var v=vote.getAttribute('data-vh-vote');
+    vhApply(group.items.filter(function(i){return !vhExcl[i.title]})
+      .map(function(i){return {t:i.title,v:v}}));
+    renderVhSheet();renderHeritage();return;
+  }
+  if(e.target.closest('[data-vh-skip]')&&vhOpen){
+    var gs=vhGroups().filter(function(g){return !vhSkip[g.key]});
+    if(gs[0])vhSkip[gs[0].key]=1;
+    vhExcl={};renderVhSheet();return;
+  }
+  var tile=e.target.closest('[data-vh-tile]');
+  if(tile&&vhOpen){
+    var t=tile.getAttribute('data-vh-tile');
+    if(vhExcl[t])delete vhExcl[t];else vhExcl[t]=1;
+    renderVhSheet();return;
+  }
+  if(e.target.closest('[data-vh-undo]')){
+    var all=vhHist;vhHist=[];
+    all.slice().reverse().forEach(function(batch){
+      batch.forEach(function(x){
+        var i=DATA.items.find(function(y){return y.title===x.t});
+        if(i&&avisOf(i)===x.v)setAvis(x.t,x.v);
+      });
+    });
+    renderHeritage();return;
+  }
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&vhOpen){
+    var d=document.getElementById('detail');
+    if(d&&!d.hidden)return;
+    if(typeof destTitle!=='undefined'&&destTitle)return;
+    vhCloseSheet();
+  }
+  if((e.key==='Enter'||e.key===' ')&&vhOpen&&e.target.closest&&e.target.closest('[data-vh-tile]')){
+    e.preventDefault();e.target.closest('[data-vh-tile]').click();
+  }
+});
+if(typeof renderToday==='function'){
+  var _renderTodayVh=renderToday;
+  renderToday=function(){_renderTodayVh();renderHeritage()};
+}
+renderHeritage();
 </script>
 </body></html>
